@@ -1,5 +1,7 @@
 # Makale İstatistik Gösterimi Eklentisi - OJS 3.3
 
+[English](README.md)
+
 Open Journal Systems web sitenizde makale görüntülenme sayılarını ve galley indirme istatistiklerini görüntüleyin.
 
 ## Açıklama
@@ -11,7 +13,7 @@ Bu eklenti, makale istatistiklerini (özet görüntülenme ve PDF/galley indirme
 - **Çoklu Gösterim Konumları**: İstatistikleri makale sayfalarında, sayı içindekilerde ve anasayfada gösterin
 - **İki Görsel Stil**: Rozet stili (renkli kartlar) veya Satır içi stil (temiz metin)
 - **Üç Pozisyon Seçeneği**: Başlık altı, özet altı veya makale yan çubuğu
-- **Çoklu Tema Desteği**: Default, Manuscript, Bootstrap3, Health Sciences ve diğer OJS temalarıyla çalışır
+- **Çoklu Tema Desteği**: Default, Manuscript, Classic, Pragma, Health Sciences, Immersion, Bootstrap3 ve diğer OJS temalarıyla çalışır
 - **Duyarlı Tasarım**: Hem masaüstü hem de mobil cihazlar için optimize edilmiş
 - **İki Dil Desteği**: İngilizce ve Türkçe dil desteği
 
@@ -22,7 +24,7 @@ Bu eklenti, makale istatistiklerini (özet görüntülenme ve PDF/galley indirme
 
 ## Kurulum
 
-1. En son sürümü indirin (`articleStatisticsDisplay.tar.gz`)
+1. En son sürümü indirin (`articleStatisticsDisplay-ojs3.3-<sürüm>.tar.gz`)
 2. **Ayarlar → Web Sitesi → Eklentiler → Yeni Eklenti Yükle** bölümüne gidin
 3. İndirdiğiniz dosyayı yükleyin
 4. **Genel Eklentiler** altında eklentiyi etkinleştirin
@@ -76,8 +78,13 @@ Bu eklenti, makale istatistiklerini (özet görüntülenme ve PDF/galley indirme
 Aşağıdaki OJS 3.3 temalarıyla test edilmiştir:
 - Default Tema
 - Manuscript Tema
-- Bootstrap3 Tema
+- Classic Tema
+- Pragma Tema
 - Health Sciences Tema
+- Immersion Tema (1.2.5.0'dan beri)
+- Bootstrap3 Tema
+
+Sürüm geçmişi için [CHANGELOG.md](CHANGELOG.md) dosyasına bakın.
 
 ## Lisans
 

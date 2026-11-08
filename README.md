@@ -1,5 +1,7 @@
 # Article Statistics Display Plugin for OJS 3.3
 
+[Türkçe](README_TR.md)
+
 Display article view counts and galley download statistics on your Open Journal Systems website.
 
 ## Description
@@ -11,7 +13,7 @@ This plugin shows article statistics (abstract views and PDF/galley downloads) i
 - **Multiple Display Locations**: Show statistics on article pages, issue TOC, and homepage
 - **Two Visual Styles**: Badge style (colorful cards) or Inline style (clean text)
 - **Three Position Options**: Under title, under abstract, or in article sidebar
-- **Multi-Theme Support**: Works with Default, Manuscript, Bootstrap3, Health Sciences, and other OJS themes
+- **Multi-Theme Support**: Works with Default, Manuscript, Classic, Pragma, Health Sciences, Immersion, Bootstrap3 and other OJS themes
 - **Responsive Design**: Optimized for both desktop and mobile devices
 - **Bilingual**: English and Turkish language support
 
@@ -22,7 +24,7 @@ This plugin shows article statistics (abstract views and PDF/galley downloads) i
 
 ## Installation
 
-1. Download the latest release (`articleStatisticsDisplay.tar.gz`)
+1. Download the latest release (`articleStatisticsDisplay-ojs3.3-<version>.tar.gz`)
 2. Go to **Settings → Website → Plugins → Upload A New Plugin**
 3. Upload the downloaded file
 4. Enable the plugin under **Generic Plugins**
@@ -76,8 +78,13 @@ This plugin shows article statistics (abstract views and PDF/galley downloads) i
 Tested with the following OJS 3.3 themes:
 - Default Theme
 - Manuscript Theme
-- Bootstrap3 Theme
+- Classic Theme
+- Pragma Theme
 - Health Sciences Theme
+- Immersion Theme (since 1.2.5.0)
+- Bootstrap3 Theme
+
+See [CHANGELOG.md](CHANGELOG.md) for version history.
 
 ## License
 

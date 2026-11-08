@@ -10,6 +10,10 @@
  * 3. Article sidebar (vertical - each stat on its own line)
  * 
  * Also handles summary view: moves stats next to galley buttons
+ *
+ * Theme lookups try the selectors that worked in 1.2.4 first and only fall
+ * through to newer ones (e.g. PKP Immersion, added in 1.2.5) when those find
+ * nothing, so themes that already worked keep exactly the same placement.
  */
 
 (function() {
@@ -111,9 +115,57 @@
                 return;
             }
             
+            // Strategy 6: Immersion theme (PKP) - <ul class="article__btn-group">
+            var immersionGalleys = articleContainer.querySelector('ul.article__btn-group');
+            if (immersionGalleys) {
+                var immersionLi = document.createElement('li');
+                immersionLi.className = 'asd-galley-item';
+                immersionLi.appendChild(statsEl);
+                immersionGalleys.appendChild(immersionLi);
+                statsEl.classList.add('asd-moved');
+                return;
+            }
+
+            // Strategy 7: Immersion article without galleys - the hook output
+            // sits loose in the grid row, so move it under the title instead
+            var immersionTitle = articleContainer.querySelector('.article__title');
+            if (immersionTitle && statsEl.parentElement && statsEl.parentElement.classList.contains('row')) {
+                insertAfter(statsEl, immersionTitle);
+                statsEl.classList.add('asd-under-title');
+                statsEl.classList.add('asd-moved');
+                return;
+            }
+
             // Fallback: just show in place
             statsEl.classList.add('asd-moved');
         });
+    }
+
+    /**
+     * Insert node right after ref (works for element and text node refs)
+     */
+    function insertAfter(node, ref) {
+        if (!ref || !ref.parentNode || node === ref) return;
+        ref.parentNode.insertBefore(node, ref.nextSibling);
+    }
+
+    /**
+     * Find the article detail container
+     */
+    function findArticleContainer() {
+        // 1.2.4 lookup, unchanged (first match in document order)
+        var el = document.querySelector('.obj_article_details, .article-details, .article_details');
+        if (el) return el;
+
+        // Newer themes, tried one by one
+        var fallbacks = [
+            '.article-page'        // Immersion (PKP)
+        ];
+        for (var i = 0; i < fallbacks.length; i++) {
+            el = document.querySelector(fallbacks[i]);
+            if (el) return el;
+        }
+        return null;
     }
 
     /**
@@ -123,7 +175,7 @@
         var statsContainer = document.querySelector('.asd-stats-detail');
         if (!statsContainer) return;
         
-        var articlePage = document.querySelector('.obj_article_details, .article-details, .article_details');
+        var articlePage = findArticleContainer();
         if (!articlePage) return;
         
         var targetElement = null;
@@ -142,7 +194,7 @@
             case 'underAbstract':
                 targetElement = findAbstractElement(articlePage);
                 if (targetElement) {
-                    targetElement.parentNode.insertBefore(statsContainer, targetElement.nextSibling);
+                    insertAfter(statsContainer, targetElement);
                     statsContainer.style.marginTop = '20px';
                     statsContainer.classList.remove('asd-vertical');
                 }
@@ -168,11 +220,15 @@
                         } else {
                             galleyEl.parentNode.appendChild(wrapper);
                         }
+                    } else if (sidebar.classList.contains('article-sidebar') && directChild(sidebar, 'FIGURE')) {
+                        // Immersion: no galleys in the sidebar - go right after the cover image
+                        insertAfter(wrapper, directChild(sidebar, 'FIGURE'));
                     } else {
                         // Fallback: insert at beginning
                         var firstItem = sidebar.querySelector('.item, .block');
                         if (firstItem) {
-                            sidebar.insertBefore(wrapper, firstItem);
+                            // firstItem may be nested deeper than the sidebar itself
+                            firstItem.parentNode.insertBefore(wrapper, firstItem);
                         } else {
                             sidebar.insertBefore(wrapper, sidebar.firstChild);
                         }
@@ -190,7 +246,8 @@
             '.obj_article_details .page_title',
             '.article-details h1',
             'h1.page_title',
-            '.page_title'
+            '.page_title',
+            '.article-page .article-page__title'   // Immersion (PKP)
         ];
         
         for (var i = 0; i < selectors.length; i++) {
@@ -217,7 +274,69 @@
             var el = document.querySelector(selectors[i]);
             if (el) return el;
         }
-        
+
+        // Immersion (PKP): no wrapper - <h3 class="label">Abstract</h3> followed by the bare abstract HTML
+        if (articlePage.classList.contains('article-page')) {
+            return findImmersionAbstractEnd(articlePage);
+        }
+
+        return null;
+    }
+
+    /**
+     * Immersion: return the last node of the abstract (insert after it).
+     * The abstract heading is the first "h? .label" child that is not the
+     * References heading (that one is followed by .references).
+     * With no abstract, return the meta block, where the abstract would be.
+     */
+    function findImmersionAbstractEnd(articlePage) {
+        var heading = null;
+        var lastMeta = null;
+        var kids = articlePage.children;
+
+        for (var i = 0; i < kids.length; i++) {
+            var kid = kids[i];
+            if (kid.classList.contains('article-page__meta')) {
+                lastMeta = kid;
+            }
+            if (isLabelHeading(kid)) {
+                var next = kid.nextElementSibling;
+                if (next && next.classList.contains('references')) continue;
+                heading = kid;
+                break;
+            }
+        }
+
+        if (!heading) return lastMeta;
+
+        // Walk text and element nodes until the next section starts
+        var node = heading;
+        while (node.nextSibling && !isAbstractBoundary(node.nextSibling)) {
+            node = node.nextSibling;
+        }
+        return node;
+    }
+
+    function isLabelHeading(el) {
+        return el.nodeType === 1 && /^H[1-6]$/.test(el.tagName) && el.classList.contains('label');
+    }
+
+    function isAbstractBoundary(node) {
+        if (node.nodeType !== 1) return false;
+        if (isLabelHeading(node)) return true;
+        var cl = node.classList;
+        return cl.contains('references') || cl.contains('asd-stats') || cl.contains('item') ||
+            node.tagName === 'SECTION' || node.tagName === 'ASIDE' || node.tagName === 'SCRIPT';
+    }
+
+    /**
+     * First direct child with the given tag name
+     */
+    function directChild(parent, tagName) {
+        var kids = parent.children;
+        for (var i = 0; i < kids.length; i++) {
+            if (kids[i].tagName === tagName) return kids[i];
+        }
         return null;
     }
 

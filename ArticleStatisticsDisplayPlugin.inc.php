@@ -120,7 +120,7 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin {
         
         $templateMgr->addStyleSheet(
             'articleStatisticsDisplay',
-            $request->getBaseUrl() . '/' . $this->getPluginPath() . '/styles/articleStatisticsDisplay.css',
+            $request->getBaseUrl() . '/' . $this->getPluginPath() . '/styles/articleStatisticsDisplay.css?v=' . $this->_assetStamp('styles/articleStatisticsDisplay.css'),
             array(
                 'contexts' => array('frontend'),
                 'priority' => STYLE_SEQUENCE_LAST
@@ -128,6 +128,16 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin {
         );
         
         return false;
+    }
+
+    /**
+     * Cache-busting stamp for the plugin's own CSS/JS. OJS only appends its
+     * own application version, which does not change when the plugin is
+     * updated, so browsers could keep using the previous file.
+     */
+    private function _assetStamp($relativePath) {
+        $mtime = @filemtime(Core::getBaseDir() . '/' . $this->getPluginPath() . '/' . $relativePath);
+        return $mtime ? (string) $mtime : '0';
     }
 
     /**
@@ -149,7 +159,7 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin {
         // Add main positioning script
         $templateMgr->addJavaScript(
             'articleStatisticsDisplayMain',
-            $request->getBaseUrl() . '/' . $this->getPluginPath() . '/js/main.js',
+            $request->getBaseUrl() . '/' . $this->getPluginPath() . '/js/main.js?v=' . $this->_assetStamp('js/main.js'),
             array(
                 'contexts' => array('frontend'),
                 'priority' => STYLE_SEQUENCE_LAST

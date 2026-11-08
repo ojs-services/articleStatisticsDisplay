@@ -11,8 +11,8 @@
 <version>
     <application>articleStatisticsDisplay</application>
     <type>plugins.generic</type>
-    <release>1.2.4.0</release>
-    <date>2025-01-31</date>
+    <release>1.2.5.0</release>
+    <date>2026-11-09</date>
     <lazy-load>1</lazy-load>
     <class>ArticleStatisticsDisplayPlugin</class>
 </version>
