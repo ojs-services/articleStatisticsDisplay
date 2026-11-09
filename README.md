@@ -13,7 +13,10 @@ This plugin shows article statistics (abstract views and PDF/galley downloads) i
 - **Multiple Display Locations**: Show statistics on article pages, issue TOC, and homepage
 - **Two Visual Styles**: Badge style (colorful cards) or Inline style (clean text)
 - **Three Position Options**: Under title, under abstract, or in article sidebar
-- **Multi-Theme Support**: Works with Default, Manuscript, Classic, Pragma, Health Sciences, Immersion, Bootstrap3 and other OJS themes
+- **Works with many themes**: known theme layouts first, then general rules (the article title, the "Abstract" heading, the sidebar column, the galley buttons). If a theme offers none of these, the statistics stay in the theme's own plugin area.
+- **Light on the database**: the issue table of contents and the homepage read all counts with two queries
+- **Readable numbers**: thousands separator of the interface language (2,373 / 2.373)
+- **Accessible**: labelled for screen readers, respects "reduce motion" and forced-colours mode
 - **Responsive Design**: Optimized for both desktop and mobile devices
 - **Bilingual**: English and Turkish language support
 
@@ -22,6 +25,8 @@ This plugin shows article statistics (abstract views and PDF/galley downloads) i
 - OJS 3.3.x
 - Usage Statistics Plugin must be enabled
 
+For OJS 3.4 and 3.5 use the 2.x line of this plugin.
+
 ## Installation
 
 1. Download the latest release (`articleStatisticsDisplay-ojs3.3-<version>.tar.gz`)
@@ -29,6 +34,8 @@ This plugin shows article statistics (abstract views and PDF/galley downloads) i
 3. Upload the downloaded file
 4. Enable the plugin under **Generic Plugins**
 5. Click **Settings** to configure display options
+
+To update an installed copy, use **Upgrade** in the plugin's row instead of uploading it as a new plugin.
 
 ## Configuration
 
@@ -51,7 +58,7 @@ This plugin shows article statistics (abstract views and PDF/galley downloads) i
 
 - **Position**:
   - Under article title
-  - Under abstract text
+  - Under abstract text (when an article has no abstract, where the abstract would be, or the theme's plugin area)
   - Article sidebar (vertical layout)
 
 ## Screenshots
@@ -75,14 +82,18 @@ This plugin shows article statistics (abstract views and PDF/galley downloads) i
 
 ## Compatibility
 
-Tested with the following OJS 3.3 themes:
+Tested with the following OJS 3.3 themes (all three positions and the issue table of contents):
 - Default Theme
 - Manuscript Theme
 - Classic Theme
 - Pragma Theme
 - Health Sciences Theme
-- Immersion Theme (since 1.2.5.0)
+- Immersion Theme
 - Bootstrap3 Theme
+- Material Theme
+- Gopher Theme (article page; the theme does not show plugin output in the issue table of contents)
+
+Themes that place plugin output themselves keep their own layout.
 
 See [CHANGELOG.md](CHANGELOG.md) for version history.
 

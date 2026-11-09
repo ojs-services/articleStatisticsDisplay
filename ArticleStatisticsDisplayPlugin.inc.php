@@ -16,6 +16,21 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin {
     /** @var bool Flag to prevent duplicate rendering on article page */
     private $_articleStatsRendered = false;
 
+    /** @var array submission id => abstract views (prefetched) */
+    private $_abstractViews = array();
+
+    /** @var array submission file id => downloads (prefetched) */
+    private $_fileDownloads = array();
+
+    /** @var array submission ids already looked up */
+    private $_fetchedSubmissions = array();
+
+    /** @var bool Whether the issue table of contents was prefetched */
+    private $_tocPrefetched = false;
+
+    /** @var string|null Thousands separator for the current locale */
+    private $_groupingSeparator = null;
+
     /**
      * @copydoc Plugin::register()
      */
@@ -27,14 +42,14 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin {
         if ($this->getEnabled($mainContextId)) {
             // Add custom CSS
             HookRegistry::register('TemplateManager::display', array($this, 'addCustomStyles'));
-            
+
             // Hook for article summary in issue TOC and homepage
             HookRegistry::register('Templates::Issue::Issue::Article', array($this, 'displayArticleSummaryStats'));
-            
+
             // Hook for article detail page
             // We'll inject via a hidden div and use JS to move it to the right position
             HookRegistry::register('Templates::Article::Main', array($this, 'displayArticleMainStats'));
-            
+
             // Add positioning JavaScript
             HookRegistry::register('TemplateManager::display', array($this, 'addPositioningScript'));
         }
@@ -63,7 +78,7 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin {
         $router = $request->getRouter();
         import('lib.pkp.classes.linkAction.request.AjaxModal');
         $actions = parent::getActions($request, $actionArgs);
-        
+
         if ($this->getEnabled()) {
             $actions = array_merge(
                 array(
@@ -84,7 +99,7 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin {
                 $actions
             );
         }
-        
+
         return $actions;
     }
 
@@ -96,7 +111,7 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin {
             case 'settings':
                 $this->import('ArticleStatisticsDisplaySettingsForm');
                 $form = new ArticleStatisticsDisplaySettingsForm($this);
-                
+
                 if ($request->getUserVar('save')) {
                     $form->readInputData();
                     if ($form->validate()) {
@@ -104,7 +119,7 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin {
                         return new JSONMessage(true);
                     }
                 }
-                
+
                 $form->initData();
                 return new JSONMessage(true, $form->fetch($request));
         }
@@ -117,7 +132,7 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin {
     public function addCustomStyles($hookName, $args) {
         $templateMgr = $args[0];
         $request = Application::get()->getRequest();
-        
+
         $templateMgr->addStyleSheet(
             'articleStatisticsDisplay',
             $request->getBaseUrl() . '/' . $this->getPluginPath() . '/styles/articleStatisticsDisplay.css?v=' . $this->_assetStamp('styles/articleStatisticsDisplay.css'),
@@ -126,7 +141,7 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin {
                 'priority' => STYLE_SEQUENCE_LAST
             )
         );
-        
+
         return false;
     }
 
@@ -145,17 +160,17 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin {
      */
     public function addPositioningScript($hookName, $args) {
         $templateMgr = $args[0];
-        
+
         $request = Application::get()->getRequest();
         $context = $request->getContext();
-        
+
         if (!$context) {
             return false;
         }
-        
+
         $displayStyle = $this->getSetting($context->getId(), 'displayStyle') ?: 'badge';
         $position = $this->getSetting($context->getId(), 'articleDetailPosition') ?: 'underTitle';
-        
+
         // Add main positioning script
         $templateMgr->addJavaScript(
             'articleStatisticsDisplayMain',
@@ -165,19 +180,22 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin {
                 'priority' => STYLE_SEQUENCE_LAST
             )
         );
-        
-        // Pass settings to JavaScript
+
+        // Pass settings to JavaScript. The theme name and the core "Abstract"
+        // heading let the script find anchors in themes it has no profile for.
         $templateMgr->addHeader(
             'asdSettings',
             '<script>var asdSettings = ' . json_encode(array(
                 'position' => $position,
-                'style' => $displayStyle
-            )) . ';</script>',
+                'style' => $displayStyle,
+                'theme' => (string) $context->getData('themePluginPath'),
+                'abstractLabel' => __('article.abstract'),
+            ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';</script>',
             array(
                 'contexts' => array('frontend')
             )
         );
-        
+
         return false;
     }
 
@@ -187,39 +205,46 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin {
     public function displayArticleSummaryStats($hookName, $args) {
         $templateMgr =& $args[1];
         $output =& $args[2];
-        
+
         $request = Application::get()->getRequest();
         $context = $request->getContext();
-        
+
         if (!$context) {
             return false;
         }
-        
+
         $showInIssueToc = $this->getSetting($context->getId(), 'showInIssueToc');
         $showInHomepage = $this->getSetting($context->getId(), 'showInHomepage');
-        
+
         $requestedPage = $request->getRequestedPage();
         $isHomepage = empty($requestedPage) || $requestedPage === 'index';
-        
+
         if (($isHomepage && !$showInHomepage) || (!$isHomepage && !$showInIssueToc)) {
             return false;
         }
-        
+
         $article = $templateMgr->getTemplateVars('article');
         if (!$article) {
             return false;
         }
-        
+
         $showAbstractViews = $this->getSetting($context->getId(), 'showAbstractViews');
         $showGalleyDownloads = $this->getSetting($context->getId(), 'showGalleyDownloads');
         $displayStyle = $this->getSetting($context->getId(), 'displayStyle') ?: 'badge';
-        
+
+        // One query per statistic for the whole table of contents instead of
+        // one query per article and per galley.
+        if (!$this->_tocPrefetched) {
+            $this->_tocPrefetched = true;
+            $this->_prefetchStats($this->_issueArticles($templateMgr), $context->getId(), $showAbstractViews, $showGalleyDownloads);
+        }
+
         $statsHtml = $this->buildStatsHtml($article, $showAbstractViews, $showGalleyDownloads, 'summary', $displayStyle);
-        
+
         if (!empty($statsHtml)) {
             $output .= $statsHtml;
         }
-        
+
         return false;
     }
 
@@ -231,76 +256,215 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin {
         if ($this->_articleStatsRendered) {
             return false;
         }
-        
+
         $templateMgr =& $args[1];
         $output =& $args[2];
-        
+
         $request = Application::get()->getRequest();
         $context = $request->getContext();
-        
+
         if (!$context) {
             return false;
         }
-        
+
         if (!$this->getSetting($context->getId(), 'showInArticleDetail')) {
             return false;
         }
-        
+
         $article = $templateMgr->getTemplateVars('article');
         if (!$article) {
             return false;
         }
-        
+
         $showAbstractViews = $this->getSetting($context->getId(), 'showAbstractViews');
         $showGalleyDownloads = $this->getSetting($context->getId(), 'showGalleyDownloads');
         $displayStyle = $this->getSetting($context->getId(), 'displayStyle') ?: 'badge';
-        
-        // For button style on article page, we handle it differently (via JS)
-        // But we still show abstract views with a button
+
         $statsHtml = $this->buildStatsHtml($article, $showAbstractViews, $showGalleyDownloads, 'detail', $displayStyle);
-        
+
         if (!empty($statsHtml)) {
             $output .= $statsHtml;
             $this->_articleStatsRendered = true;
         }
-        
+
         return false;
+    }
+
+    /**
+     * Articles listed on the current issue table of contents / homepage
+     * (assigned by the core issue handler). Empty elsewhere, e.g. search.
+     */
+    private function _issueArticles($templateMgr) {
+        $articles = array();
+        $sections = $templateMgr->getTemplateVars('publishedSubmissions');
+        if (is_array($sections)) {
+            foreach ($sections as $section) {
+                if (!empty($section['articles']) && is_array($section['articles'])) {
+                    foreach ($section['articles'] as $submission) {
+                        if (is_object($submission)) $articles[] = $submission;
+                    }
+                }
+            }
+        }
+        return $articles;
+    }
+
+    /**
+     * Look up abstract views and galley downloads for many articles at once.
+     * Uses the same metric type, context and object ids as the core
+     * Submission::getViews() / ArticleGalley::getViews(), so the numbers
+     * are identical; only the number of queries changes.
+     */
+    private function _prefetchStats(array $articles, $contextId, $withViews, $withDownloads) {
+        $submissionIds = array();
+        $fileIds = array();
+        foreach ($articles as $article) {
+            $id = (int) $article->getId();
+            if (!$id || isset($this->_fetchedSubmissions[$id])) continue;
+            $submissionIds[] = $id;
+            if ($withDownloads) {
+                foreach ((array) $article->getGalleys() as $galley) {
+                    $fileId = (int) $galley->getFileId();
+                    if ($fileId) $fileIds[] = $fileId;
+                }
+            }
+        }
+        if (empty($submissionIds)) return;
+
+        try {
+            if ($withViews) {
+                $this->_abstractViews += $this->_queryMetrics(ASSOC_TYPE_SUBMISSION, $submissionIds, $contextId);
+            }
+            if ($withDownloads && !empty($fileIds)) {
+                $this->_fileDownloads += $this->_queryMetrics(ASSOC_TYPE_SUBMISSION_FILE, $fileIds, $contextId);
+            }
+            foreach ($submissionIds as $id) {
+                $this->_fetchedSubmissions[$id] = true;
+            }
+        } catch (Throwable $e) {
+            // Fall back to the per-article core lookups in buildStatsHtml()
+            error_log('articleStatisticsDisplay: batched statistics lookup failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Sum the primary metric per object id: [id => count]. Ids without any
+     * metric are left out (they count as 0).
+     */
+    private function _queryMetrics($assocType, array $ids, $contextId) {
+        import('classes.statistics.StatisticsHelper');
+        $ids = array_values(array_unique(array_map('intval', $ids)));
+        $filter = array(
+            STATISTICS_DIMENSION_ASSOC_TYPE => $assocType,
+            STATISTICS_DIMENSION_ASSOC_ID => count($ids) === 1 ? $ids[0] : $ids,
+        );
+        if ($contextId) {
+            $filter[STATISTICS_DIMENSION_CONTEXT_ID] = $contextId;
+        }
+        $rows = Application::get()->getMetrics(null, array(STATISTICS_DIMENSION_ASSOC_ID), $filter);
+        if (!is_array($rows)) {
+            throw new Exception('no metrics report available');
+        }
+        $result = array();
+        foreach ($rows as $row) {
+            $id = (int) $row[STATISTICS_DIMENSION_ASSOC_ID];
+            // With several metric types the core reads the first row; do the same
+            if (!isset($result[$id]) && $row[STATISTICS_METRIC] !== null) {
+                $result[$id] = (int) $row[STATISTICS_METRIC];
+            }
+        }
+        return $result;
+    }
+
+    /**
+     * Abstract views of an article
+     */
+    private function _getAbstractViews($article) {
+        $id = (int) $article->getId();
+        if (isset($this->_fetchedSubmissions[$id])) {
+            return isset($this->_abstractViews[$id]) ? $this->_abstractViews[$id] : 0;
+        }
+        return method_exists($article, 'getViews') ? (int) $article->getViews() : 0;
+    }
+
+    /**
+     * Downloads of a galley, read from the galley's own file
+     */
+    private function _getGalleyDownloads($article, $galley) {
+        if (isset($this->_fetchedSubmissions[(int) $article->getId()])) {
+            $fileId = (int) $galley->getFileId();
+            return ($fileId && isset($this->_fileDownloads[$fileId])) ? $this->_fileDownloads[$fileId] : 0;
+        }
+        return method_exists($galley, 'getViews') ? (int) $galley->getViews() : 0;
+    }
+
+    /**
+     * Format a count with the thousands separator of the current locale
+     * (2,373 in English, 2.373 in Turkish). Digits stay 0-9.
+     */
+    protected function formatNumber($number) {
+        if ($this->_groupingSeparator === null) {
+            $locale = AppLocale::getLocale();
+            $separator = null;
+            if (class_exists('NumberFormatter')) {
+                try {
+                    $formatter = new NumberFormatter($locale, NumberFormatter::DECIMAL);
+                    $separator = $formatter->getSymbol(NumberFormatter::GROUPING_SEPARATOR_SYMBOL);
+                } catch (Throwable $e) { // tara-yoksay: P17 an unknown locale only means: use the fallback table below
+                    $separator = null;
+                }
+            }
+            if (!in_array($separator, array(',', '.', ' ', "\xC2\xA0", "\xE2\x80\xAF", "'", "\xE2\x80\x99"), true)) {
+                $language = strtolower(substr((string) $locale, 0, 2));
+                $dot = array('tr', 'de', 'es', 'it', 'pt', 'id', 'nl', 'da', 'el', 'ro', 'sr', 'hr', 'sl', 'bs', 'vi', 'az');
+                $space = array('fr', 'ru', 'uk', 'cs', 'pl', 'sv', 'fi', 'nb', 'sk', 'hu', 'bg', 'kk', 'ka', 'et', 'lt', 'lv');
+                if (in_array($language, $dot, true)) {
+                    $separator = '.';
+                } elseif (in_array($language, $space, true)) {
+                    $separator = "\xC2\xA0";
+                } else {
+                    $separator = ',';
+                }
+            }
+            $this->_groupingSeparator = $separator;
+        }
+        return number_format((int) $number, 0, '', $this->_groupingSeparator);
     }
 
     /**
      * Build the HTML for statistics display
      */
     protected function buildStatsHtml($article, $showAbstractViews, $showGalleyDownloads, $displayContext, $displayStyle) {
+        // Single-article lookup (article page, search results); no-op when prefetched
+        $this->_prefetchStats(array($article), $this->_contextId(), $showAbstractViews, $showGalleyDownloads);
+
         // Get abstract views
         $abstractViews = 0;
-        if ($showAbstractViews && method_exists($article, 'getViews')) {
-            $abstractViews = (int)$article->getViews();
+        if ($showAbstractViews) {
+            $abstractViews = $this->_getAbstractViews($article);
         }
-        
-        // Get galley downloads
+
+        // Get galley downloads. Label and count always come from the same
+        // galley object, so they stay together when galleys are reordered.
         $galleyStats = array();
         if ($showGalleyDownloads) {
             $galleys = $article->getGalleys();
             if ($galleys) {
                 foreach ($galleys as $galley) {
-                    $views = 0;
-                    if (method_exists($galley, 'getViews')) {
-                        $views = (int)$galley->getViews();
-                    }
                     $galleyStats[] = array(
                         'label' => $galley->getGalleyLabel(),
-                        'views' => $views,
+                        'views' => $this->_getGalleyDownloads($article, $galley),
                         'fileType' => $galley->getFileType()
                     );
                 }
             }
         }
-        
+
         // Summary (list views) - always use compact style
         if ($displayContext === 'summary') {
-            return $this->buildSummaryHtml($abstractViews, $galleyStats, $showAbstractViews, $showGalleyDownloads);
+            return $this->buildSummaryHtml($abstractViews, $galleyStats, $showAbstractViews, $showGalleyDownloads, (int) $article->getId());
         }
-        
+
         // Detail page - use selected style (badge or inline)
         if ($displayStyle === 'inline') {
             return $this->buildInlineHtml($abstractViews, $galleyStats, $showAbstractViews, $showGalleyDownloads, $displayContext);
@@ -309,30 +473,51 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin {
         }
     }
 
+    private function _contextId() {
+        $context = Application::get()->getRequest()->getContext();
+        return $context ? $context->getId() : null;
+    }
+
+    private function _e($text) {
+        return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
+    }
+
+    /**
+     * Opening tag shared by every container: a labelled group for assistive technology
+     */
+    private function _openContainer($tag, $class, $articleId = 0) {
+        return '<' . $tag . ' class="' . $class . '" role="group" aria-label="' . $this->_e(__('plugins.generic.articleStatisticsDisplay.statistics')) . '"'
+            . ($articleId ? ' data-asd-article="' . (int) $articleId . '"' : '') . '>';
+    }
+
     /**
      * Build Summary HTML (Compact buttons for list views)
      */
-    protected function buildSummaryHtml($abstractViews, $galleyStats, $showAbstractViews, $showGalleyDownloads) {
-        $html = '<span class="asd-stats asd-stats-summary">';
-        
+    protected function buildSummaryHtml($abstractViews, $galleyStats, $showAbstractViews, $showGalleyDownloads, $articleId = 0) {
+        $html = $this->_openContainer('span', 'asd-stats asd-stats-summary', $articleId);
+
         if ($showAbstractViews) {
-            $html .= '<span class="asd-stat-compact asd-views" title="' . __('plugins.generic.articleStatisticsDisplay.abstractViews') . '">';
-            $html .= '<span class="asd-icon">&#128065;</span> ';
-            $html .= '<span class="asd-count">' . number_format($abstractViews) . '</span>';
+            $label = __('plugins.generic.articleStatisticsDisplay.abstractViews');
+            $html .= '<span class="asd-stat-compact asd-views" title="' . $this->_e($label) . '">';
+            $html .= '<span class="asd-icon" aria-hidden="true">&#128065;</span> ';
+            $html .= '<span class="asd-sr">' . $this->_e($label) . ': </span>';
+            $html .= '<span class="asd-count">' . $this->formatNumber($abstractViews) . '</span>';
             $html .= '</span>';
         }
-        
+
         if ($showGalleyDownloads && !empty($galleyStats)) {
             foreach ($galleyStats as $galley) {
-                $html .= '<span class="asd-stat-compact asd-downloads" title="' . htmlspecialchars($galley['label']) . ' ' . __('plugins.generic.articleStatisticsDisplay.downloads') . '">';
-                $html .= '<span class="asd-icon">&#128229;</span> ';
-                $html .= '<span class="asd-count">' . number_format($galley['views']) . '</span>';
+                $label = $galley['label'] . ' ' . __('plugins.generic.articleStatisticsDisplay.downloads');
+                $html .= '<span class="asd-stat-compact asd-downloads" title="' . $this->_e($label) . '">';
+                $html .= '<span class="asd-icon" aria-hidden="true">&#128229;</span> ';
+                $html .= '<span class="asd-sr">' . $this->_e($label) . ': </span>';
+                $html .= '<span class="asd-count">' . $this->formatNumber($galley['views']) . '</span>';
                 $html .= '</span>';
             }
         }
-        
+
         $html .= '</span>';
-        
+
         return $html;
     }
 
@@ -341,32 +526,34 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin {
      */
     protected function buildBadgeHtml($abstractViews, $galleyStats, $showAbstractViews, $showGalleyDownloads, $displayContext) {
         $containerClass = ($displayContext === 'detail') ? 'asd-stats asd-stats-detail asd-style-badge' : 'asd-stats asd-stats-summary asd-style-badge';
-        
+
         // Use span for summary (inline), div for detail (block)
         $tag = ($displayContext === 'detail') ? 'div' : 'span';
-        
-        $html = '<' . $tag . ' class="' . $containerClass . '">';
-        
+
+        $html = $this->_openContainer($tag, $containerClass);
+
         if ($showAbstractViews) {
-            $html .= '<span class="asd-stat asd-abstract-views" title="' . __('plugins.generic.articleStatisticsDisplay.abstractViews') . '">';
-            $html .= '<span class="asd-icon">&#128065;</span> ';
-            $html .= '<span class="asd-label">' . __('plugins.generic.articleStatisticsDisplay.abstractViews') . ':</span> ';
-            $html .= '<span class="asd-count">' . number_format($abstractViews) . '</span>';
+            $label = __('plugins.generic.articleStatisticsDisplay.abstractViews');
+            $html .= '<span class="asd-stat asd-abstract-views" title="' . $this->_e($label) . '">';
+            $html .= '<span class="asd-icon" aria-hidden="true">&#128065;</span> ';
+            $html .= '<span class="asd-label">' . $this->_e($label) . ':</span> ';
+            $html .= '<span class="asd-count">' . $this->formatNumber($abstractViews) . '</span>';
             $html .= '</span>';
         }
-        
+
         if ($showGalleyDownloads && !empty($galleyStats)) {
             foreach ($galleyStats as $galley) {
-                $html .= '<span class="asd-stat asd-galley-downloads" title="' . htmlspecialchars($galley['label']) . ' ' . __('plugins.generic.articleStatisticsDisplay.downloads') . '">';
-                $html .= '<span class="asd-icon">&#128229;</span> ';
-                $html .= '<span class="asd-label">' . htmlspecialchars($galley['label']) . ' ' . __('plugins.generic.articleStatisticsDisplay.downloads') . ':</span> ';
-                $html .= '<span class="asd-count">' . number_format($galley['views']) . '</span>';
+                $label = $galley['label'] . ' ' . __('plugins.generic.articleStatisticsDisplay.downloads');
+                $html .= '<span class="asd-stat asd-galley-downloads" title="' . $this->_e($label) . '">';
+                $html .= '<span class="asd-icon" aria-hidden="true">&#128229;</span> ';
+                $html .= '<span class="asd-label">' . $this->_e($label) . ':</span> ';
+                $html .= '<span class="asd-count">' . $this->formatNumber($galley['views']) . '</span>';
                 $html .= '</span>';
             }
         }
-        
+
         $html .= '</' . $tag . '>';
-        
+
         return $html;
     }
 
@@ -375,32 +562,32 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin {
      */
     protected function buildInlineHtml($abstractViews, $galleyStats, $showAbstractViews, $showGalleyDownloads, $displayContext) {
         $containerClass = ($displayContext === 'detail') ? 'asd-stats asd-stats-detail asd-style-inline' : 'asd-stats asd-stats-summary asd-style-inline';
-        
+
         // Use span for summary (inline), div for detail (block)
         $tag = ($displayContext === 'detail') ? 'div' : 'span';
-        
-        $html = '<' . $tag . ' class="' . $containerClass . '">';
-        
+
+        $html = $this->_openContainer($tag, $containerClass);
+
         if ($showAbstractViews) {
             $html .= '<span class="asd-stat-inline">';
-            $html .= '<span class="asd-icon">&#128065;</span> ';
-            $html .= '<span class="asd-label">' . __('plugins.generic.articleStatisticsDisplay.abstractViews') . ':</span> ';
-            $html .= '<span class="asd-count">' . number_format($abstractViews) . '</span>';
+            $html .= '<span class="asd-icon" aria-hidden="true">&#128065;</span> ';
+            $html .= '<span class="asd-label">' . $this->_e(__('plugins.generic.articleStatisticsDisplay.abstractViews')) . ':</span> ';
+            $html .= '<span class="asd-count">' . $this->formatNumber($abstractViews) . '</span>';
             $html .= '</span>';
         }
-        
+
         if ($showGalleyDownloads && !empty($galleyStats)) {
             foreach ($galleyStats as $galley) {
                 $html .= '<span class="asd-stat-inline">';
-                $html .= '<span class="asd-icon">&#128229;</span> ';
-                $html .= '<span class="asd-label">' . htmlspecialchars($galley['label']) . ' ' . __('plugins.generic.articleStatisticsDisplay.downloads') . ':</span> ';
-                $html .= '<span class="asd-count">' . number_format($galley['views']) . '</span>';
+                $html .= '<span class="asd-icon" aria-hidden="true">&#128229;</span> ';
+                $html .= '<span class="asd-label">' . $this->_e($galley['label'] . ' ' . __('plugins.generic.articleStatisticsDisplay.downloads')) . ':</span> ';
+                $html .= '<span class="asd-count">' . $this->formatNumber($galley['views']) . '</span>';
                 $html .= '</span>';
             }
         }
-        
+
         $html .= '</' . $tag . '>';
-        
+
         return $html;
     }
 

@@ -13,7 +13,10 @@ Bu eklenti, makale istatistiklerini (özet görüntülenme ve PDF/galley indirme
 - **Çoklu Gösterim Konumları**: İstatistikleri makale sayfalarında, sayı içindekilerde ve anasayfada gösterin
 - **İki Görsel Stil**: Rozet stili (renkli kartlar) veya Satır içi stil (temiz metin)
 - **Üç Pozisyon Seçeneği**: Başlık altı, özet altı veya makale yan çubuğu
-- **Çoklu Tema Desteği**: Default, Manuscript, Classic, Pragma, Health Sciences, Immersion, Bootstrap3 ve diğer OJS temalarıyla çalışır
+- **Birçok temayla çalışır**: önce bilinen tema yapıları, sonra genel kurallar (makale başlığı, "Özet" başlığı, yan sütun, galley düğmeleri). Tema bunların hiçbirini sunmuyorsa istatistikler temanın kendi eklenti alanında kalır.
+- **Veritabanını yormaz**: sayı içindekiler ve anasayfa bütün sayıları iki sorguyla okur
+- **Okunur sayılar**: arayüz dilinin binlik ayracı (2,373 / 2.373)
+- **Erişilebilir**: ekran okuyucular için etiketli; "hareketi azalt" ve yüksek karşıtlık modlarına uyar
 - **Duyarlı Tasarım**: Hem masaüstü hem de mobil cihazlar için optimize edilmiş
 - **İki Dil Desteği**: İngilizce ve Türkçe dil desteği
 
@@ -22,6 +25,8 @@ Bu eklenti, makale istatistiklerini (özet görüntülenme ve PDF/galley indirme
 - OJS 3.3.x
 - Kullanım İstatistikleri Eklentisi etkinleştirilmiş olmalı
 
+OJS 3.4 ve 3.5 için bu eklentinin 2.x sürümlerini kullanın.
+
 ## Kurulum
 
 1. En son sürümü indirin (`articleStatisticsDisplay-ojs3.3-<sürüm>.tar.gz`)
@@ -29,6 +34,8 @@ Bu eklenti, makale istatistiklerini (özet görüntülenme ve PDF/galley indirme
 3. İndirdiğiniz dosyayı yükleyin
 4. **Genel Eklentiler** altında eklentiyi etkinleştirin
 5. Görüntüleme seçeneklerini yapılandırmak için **Ayarlar**'a tıklayın
+
+Kurulu bir kopyayı güncellemek için yeni eklenti olarak yüklemeyin; eklentinin satırındaki **Yükselt** düğmesini kullanın.
 
 ## Yapılandırma
 
@@ -51,7 +58,7 @@ Bu eklenti, makale istatistiklerini (özet görüntülenme ve PDF/galley indirme
 
 - **Pozisyon**:
   - Makale başlığının altında
-  - Özet metninin altında
+  - Özet metninin altında (makalenin özeti yoksa özetin duracağı yerde ya da temanın eklenti alanında)
   - Makale yan çubuğu (dikey düzen)
 
 ## Ekran Görüntüleri
@@ -75,14 +82,18 @@ Bu eklenti, makale istatistiklerini (özet görüntülenme ve PDF/galley indirme
 
 ## Uyumluluk
 
-Aşağıdaki OJS 3.3 temalarıyla test edilmiştir:
+Aşağıdaki OJS 3.3 temalarıyla sınanmıştır (üç pozisyonun her biri ve sayı içindekiler):
 - Default Tema
 - Manuscript Tema
 - Classic Tema
 - Pragma Tema
 - Health Sciences Tema
-- Immersion Tema (1.2.5.0'dan beri)
+- Immersion Tema
 - Bootstrap3 Tema
+- Material Tema
+- Gopher Tema (makale sayfası; tema, sayı içindekilerde eklenti çıktısı göstermez)
+
+Eklenti çıktısını kendisi yerleştiren temalarda temanın düzeni korunur.
 
 Sürüm geçmişi için [CHANGELOG.md](CHANGELOG.md) dosyasına bakın.
 
