@@ -12,6 +12,7 @@ Bu eklenti, makale istatistiklerini (özet görüntülenme ve PDF/galley indirme
 
 - **Çoklu Gösterim Konumları**: İstatistikleri makale sayfalarında, sayı içindekilerde ve anasayfada gösterin
 - **İki Görsel Stil**: Rozet stili (renkli kartlar) veya Satır içi stil (temiz metin)
+- **İki Görünüm**: Renkli ya da Tema uyumlu (saydam zemin, ince çerçeve, temanın metin rengi)
 - **Üç Pozisyon Seçeneği**: Başlık altı, özet altı veya makale yan çubuğu
 - **Birçok temayla çalışır**: önce bilinen tema yapıları, sonra genel kurallar (makale başlığı, "Özet" başlığı, yan sütun, galley düğmeleri). Tema bunların hiçbirini sunmuyorsa istatistikler temanın kendi eklenti alanında kalır.
 - **Veritabanını yormaz**: sayı içindekiler ve anasayfa bütün sayıları iki sorguyla okur
@@ -50,6 +51,10 @@ Kurulu bir kopyayı güncellemek için yeni eklenti olarak yüklemeyin; eklentin
   - Özet/makale görüntülenme sayısı
   - Galley (PDF, HTML vb.) indirme sayısı
 
+- **Rozet Görünümü**:
+  - Renkli (varsayılan): mavi ve yeşil rozetler
+  - Tema uyumlu (sade): saydam zemin, ince çerçeve ve temanın metin rengi; açık ve koyu temalara uyar
+
 ### Makale Detay Sayfası Ayarları
 
 - **Gösterim Stili**:
@@ -58,8 +63,17 @@ Kurulu bir kopyayı güncellemek için yeni eklenti olarak yüklemeyin; eklentin
 
 - **Pozisyon**:
   - Makale başlığının altında
-  - Özet metninin altında (makalenin özeti yoksa özetin duracağı yerde ya da temanın eklenti alanında)
+  - Özet metninin altında (yeni kurulumlarda varsayılan; makalenin özeti yoksa özetin duracağı yerde ya da temanın eklenti alanında)
   - Makale yan çubuğu (dikey düzen)
+
+## Sürümler ve dallar
+
+| OJS | Eklenti sürümleri | Git dalı | Paket adı |
+|---|---|---|---|
+| 3.3 | 1.2.x | `ojs-3.3` | `articleStatisticsDisplay-ojs3.3-<sürüm>.tar.gz` |
+| 3.4 ve 3.5 | 2.3.0.0 ve sonrası | `ojs-3.4-3.5` | `articleStatisticsDisplay-ojs3.4-3.5-<sürüm>.tar.gz` |
+
+`main` dalı, eski bağlantılar çalışmaya devam etsin diye ilk açık sürümü (1.2.4) tutar.
 
 ## Ekran Görüntüleri
 

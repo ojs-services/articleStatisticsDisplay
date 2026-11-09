@@ -419,3 +419,126 @@
         display: none !important;
     }
 }
+
+/* ========================================
+   THEME-MATCHING ("PLAIN") LOOK
+   Optional (setting "Badge Appearance"). Transparent background, a thin
+   border and the theme's own text colour (currentColor), square corners -
+   like a theme's outline button. Works on light and dark backgrounds.
+   ======================================== */
+
+.asd-stats.asd-look-plain {
+    font-family: inherit;
+    color: inherit;
+}
+
+.asd-stats.asd-look-plain.asd-style-badge,
+.asd-stats.asd-look-plain.asd-style-inline {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0 !important;
+    justify-content: flex-start;
+}
+
+.asd-stats.asd-look-plain .asd-stat,
+.asd-stats.asd-look-plain .asd-stat-compact {
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: 0;
+    color: inherit;
+    box-shadow: none;
+}
+
+.asd-stats.asd-look-plain .asd-stat {
+    padding: 0.6em 1em;
+    font-size: 0.9em;
+    transition: none;
+}
+
+.asd-stats.asd-look-plain .asd-stat:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+.asd-stats.asd-look-plain .asd-stat-compact {
+    padding: 0.35em 0.75em;
+}
+
+.asd-stats.asd-look-plain .asd-label {
+    color: inherit;
+    font-weight: 400;
+}
+
+.asd-stats.asd-look-plain .asd-count {
+    color: inherit;
+    font-size: 1em;
+    font-weight: 700;
+}
+
+.asd-stats.asd-look-plain .asd-icon {
+    font-size: 1em;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+}
+
+.asd-stats.asd-look-plain .asd-svg {
+    width: 1.15em;
+    height: 1.15em;
+    display: block;
+}
+
+/* Inline style: one framed row, items split by thin rules */
+.asd-stats.asd-look-plain.asd-style-inline {
+    border: 1px solid currentColor;
+    padding: 0.6em 1em !important;
+    gap: 1.25em;
+}
+
+.asd-stats.asd-look-plain.asd-style-inline .asd-stat-inline,
+.asd-stats.asd-look-plain.asd-style-inline .asd-stat-inline .asd-label,
+.asd-stats.asd-look-plain.asd-style-inline .asd-stat-inline .asd-count {
+    color: inherit;
+}
+
+.asd-stats.asd-look-plain.asd-style-inline .asd-stat-inline:not(:last-child)::after {
+    background: currentColor;
+    opacity: 0.35;
+    margin-left: 1.25em;
+}
+
+/* Sidebar (vertical) */
+.asd-stats.asd-look-plain.asd-vertical.asd-style-inline {
+    border: 0;
+    padding: 0 !important;
+}
+
+.asd-stats.asd-look-plain.asd-vertical .asd-stat,
+.asd-stats.asd-look-plain.asd-vertical.asd-style-inline .asd-stat-inline {
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: 0;
+}
+
+/* Screen reader text (compact list view) */
+.asd-stats.asd-look-plain .asd-sr {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+@media (forced-colors: active) {
+    .asd-stats.asd-look-plain .asd-stat,
+    .asd-stats.asd-look-plain .asd-stat-compact,
+    .asd-stats.asd-look-plain.asd-style-inline {
+        border-color: CanvasText;
+    }
+}

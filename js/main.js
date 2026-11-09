@@ -26,7 +26,7 @@
 (function() {
     'use strict';
 
-    var settings = window.asdSettings || { position: 'underTitle', style: 'badge' };
+    var settings = window.asdSettings || { position: 'underAbstract', style: 'badge' };
     var theme = String(settings.theme || '').toLowerCase();
 
     // Our own themes lay out plugin output themselves: keep the 1.2.4 behaviour there.

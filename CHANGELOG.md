@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.2.8.0 — 2026-11-09 — OJS 3.3
+
+- Everything in 1.2.6.0, plus the badge appearance option first shipped in
+  1.2.7.0 (which was built on 1.2.5.0).
+- New setting "Badge Appearance": Colourful (default) or Theme-matching
+  (plain). The plain look has a transparent background, a thin border in the
+  theme's own text colour (currentColor), square corners and single-colour
+  inline SVG icons, so it fits light and dark themes. It applies to the
+  article page (badge and inline style) and to the issue table of contents
+  and homepage. With Colourful, or with no setting saved, the output does not
+  change.
+- New installations show the statistics under the abstract by default.
+  Installed sites keep their saved position; an upgrade writes no settings.
+- README: which OJS line lives in which branch.
+
+## 1.2.7.0 — 2026-11-09 — OJS 3.3
+
+- 1.2.5.0 plus the badge appearance option (see 1.2.8.0).
+
 ## 1.2.6.0 — 2026-11-09 — OJS 3.3
 
 - Placement works in more themes. Every lookup now runs in three layers: the
