@@ -97,3 +97,15 @@ msgstr "Under abstract text"
 
 msgid "plugins.generic.articleStatisticsDisplay.position.sidebar"
 msgstr "Article sidebar (vertical layout)"
+
+msgid "plugins.generic.articleStatisticsDisplay.settings.badgeAppearance"
+msgstr "Badge Appearance"
+
+msgid "plugins.generic.articleStatisticsDisplay.settings.badgeAppearanceDescription"
+msgstr "Applies to the article page and to the issue table of contents and homepage. Colourful uses fixed blue and green badges. Theme-matching uses a transparent background, a thin border and the theme's own text colour, so it fits both light and dark themes."
+
+msgid "plugins.generic.articleStatisticsDisplay.appearance.colorful"
+msgstr "Colourful (default)"
+
+msgid "plugins.generic.articleStatisticsDisplay.appearance.plain"
+msgstr "Theme-matching (plain)"

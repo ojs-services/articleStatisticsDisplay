@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.7.0 — 2026-11-09 — OJS 3.3
+
+- New setting "Badge Appearance": Colourful (default) or Theme-matching
+  (plain). The plain look has a transparent background, a thin border and the
+  theme's own text colour (currentColor), square corners and single-colour
+  icons, so it fits light and dark themes. It applies to the article page
+  (badge and inline style) and to the issue table of contents and homepage.
+- Plain look: the statistics are a labelled group for screen readers, icons
+  are hidden from them and the compact list view has text for them.
+- With Colourful, or with no setting saved, the output is exactly the same as
+  in 1.2.5.0, so installed sites do not change.
+
 ## 1.2.5.0 — 2026-11-09 — OJS 3.3
 
 - Immersion theme support. The article page statistics now follow the selected

@@ -12,6 +12,7 @@ This plugin shows article statistics (abstract views and PDF/galley downloads) i
 
 - **Multiple Display Locations**: Show statistics on article pages, issue TOC, and homepage
 - **Two Visual Styles**: Badge style (colorful cards) or Inline style (clean text)
+- **Two Looks**: Colourful, or Theme-matching (transparent, thin border, the theme's text colour)
 - **Three Position Options**: Under title, under abstract, or in article sidebar
 - **Multi-Theme Support**: Works with Default, Manuscript, Classic, Pragma, Health Sciences, Immersion, Bootstrap3 and other OJS themes
 - **Responsive Design**: Optimized for both desktop and mobile devices
@@ -42,6 +43,10 @@ This plugin shows article statistics (abstract views and PDF/galley downloads) i
 - **Statistics Types**: Select which statistics to display
   - Abstract/article views
   - Galley (PDF, HTML, etc.) downloads
+
+- **Badge Appearance**:
+  - Colourful (default): blue and green badges
+  - Theme-matching (plain): transparent background, thin border and the theme's text colour; fits light and dark themes
 
 ### Article Detail Page Settings
 

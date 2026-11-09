@@ -61,6 +61,17 @@
             }
         {/fbvFormSection}
 
+        {* Badge look (applies to the article page and the lists) *}
+        {fbvFormSection title="plugins.generic.articleStatisticsDisplay.settings.badgeAppearance" description="plugins.generic.articleStatisticsDisplay.settings.badgeAppearanceDescription"}
+            {fbvElement
+                type="select"
+                id="badgeAppearance"
+                from=$badgeAppearances
+                selected=$badgeAppearance
+                translate=false
+            }
+        {/fbvFormSection}
+
     {/fbvFormArea}
 
     {* ========== ARTICLE DETAIL PAGE SETTINGS ========== *}

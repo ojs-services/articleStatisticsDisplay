@@ -16,6 +16,9 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin {
     /** @var bool Flag to prevent duplicate rendering on article page */
     private $_articleStatsRendered = false;
 
+    /** @var bool Theme-matching ("plain") badge look instead of the colourful one */
+    private $_plain = false;
+
     /**
      * @copydoc Plugin::register()
      */
@@ -213,6 +216,7 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin {
         $showAbstractViews = $this->getSetting($context->getId(), 'showAbstractViews');
         $showGalleyDownloads = $this->getSetting($context->getId(), 'showGalleyDownloads');
         $displayStyle = $this->getSetting($context->getId(), 'displayStyle') ?: 'badge';
+        $this->_plain = ($this->getSetting($context->getId(), 'badgeAppearance') === 'plain');
         
         $statsHtml = $this->buildStatsHtml($article, $showAbstractViews, $showGalleyDownloads, 'summary', $displayStyle);
         
@@ -254,6 +258,7 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin {
         $showAbstractViews = $this->getSetting($context->getId(), 'showAbstractViews');
         $showGalleyDownloads = $this->getSetting($context->getId(), 'showGalleyDownloads');
         $displayStyle = $this->getSetting($context->getId(), 'displayStyle') ?: 'badge';
+        $this->_plain = ($this->getSetting($context->getId(), 'badgeAppearance') === 'plain');
         
         // For button style on article page, we handle it differently (via JS)
         // But we still show abstract views with a button
@@ -313,11 +318,12 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin {
      * Build Summary HTML (Compact buttons for list views)
      */
     protected function buildSummaryHtml($abstractViews, $galleyStats, $showAbstractViews, $showGalleyDownloads) {
-        $html = '<span class="asd-stats asd-stats-summary">';
+        $html = $this->_open('span', 'asd-stats asd-stats-summary');
         
         if ($showAbstractViews) {
             $html .= '<span class="asd-stat-compact asd-views" title="' . __('plugins.generic.articleStatisticsDisplay.abstractViews') . '">';
-            $html .= '<span class="asd-icon">&#128065;</span> ';
+            $html .= $this->_icon('views');
+            $html .= $this->_sr(__('plugins.generic.articleStatisticsDisplay.abstractViews'));
             $html .= '<span class="asd-count">' . number_format($abstractViews) . '</span>';
             $html .= '</span>';
         }
@@ -325,7 +331,8 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin {
         if ($showGalleyDownloads && !empty($galleyStats)) {
             foreach ($galleyStats as $galley) {
                 $html .= '<span class="asd-stat-compact asd-downloads" title="' . htmlspecialchars($galley['label']) . ' ' . __('plugins.generic.articleStatisticsDisplay.downloads') . '">';
-                $html .= '<span class="asd-icon">&#128229;</span> ';
+                $html .= $this->_icon('downloads');
+                $html .= $this->_sr($galley['label'] . ' ' . __('plugins.generic.articleStatisticsDisplay.downloads'));
                 $html .= '<span class="asd-count">' . number_format($galley['views']) . '</span>';
                 $html .= '</span>';
             }
@@ -345,11 +352,11 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin {
         // Use span for summary (inline), div for detail (block)
         $tag = ($displayContext === 'detail') ? 'div' : 'span';
         
-        $html = '<' . $tag . ' class="' . $containerClass . '">';
+        $html = $this->_open($tag, $containerClass);
         
         if ($showAbstractViews) {
             $html .= '<span class="asd-stat asd-abstract-views" title="' . __('plugins.generic.articleStatisticsDisplay.abstractViews') . '">';
-            $html .= '<span class="asd-icon">&#128065;</span> ';
+            $html .= $this->_icon('views');
             $html .= '<span class="asd-label">' . __('plugins.generic.articleStatisticsDisplay.abstractViews') . ':</span> ';
             $html .= '<span class="asd-count">' . number_format($abstractViews) . '</span>';
             $html .= '</span>';
@@ -358,7 +365,7 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin {
         if ($showGalleyDownloads && !empty($galleyStats)) {
             foreach ($galleyStats as $galley) {
                 $html .= '<span class="asd-stat asd-galley-downloads" title="' . htmlspecialchars($galley['label']) . ' ' . __('plugins.generic.articleStatisticsDisplay.downloads') . '">';
-                $html .= '<span class="asd-icon">&#128229;</span> ';
+                $html .= $this->_icon('downloads');
                 $html .= '<span class="asd-label">' . htmlspecialchars($galley['label']) . ' ' . __('plugins.generic.articleStatisticsDisplay.downloads') . ':</span> ';
                 $html .= '<span class="asd-count">' . number_format($galley['views']) . '</span>';
                 $html .= '</span>';
@@ -379,11 +386,11 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin {
         // Use span for summary (inline), div for detail (block)
         $tag = ($displayContext === 'detail') ? 'div' : 'span';
         
-        $html = '<' . $tag . ' class="' . $containerClass . '">';
+        $html = $this->_open($tag, $containerClass);
         
         if ($showAbstractViews) {
             $html .= '<span class="asd-stat-inline">';
-            $html .= '<span class="asd-icon">&#128065;</span> ';
+            $html .= $this->_icon('views');
             $html .= '<span class="asd-label">' . __('plugins.generic.articleStatisticsDisplay.abstractViews') . ':</span> ';
             $html .= '<span class="asd-count">' . number_format($abstractViews) . '</span>';
             $html .= '</span>';
@@ -392,7 +399,7 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin {
         if ($showGalleyDownloads && !empty($galleyStats)) {
             foreach ($galleyStats as $galley) {
                 $html .= '<span class="asd-stat-inline">';
-                $html .= '<span class="asd-icon">&#128229;</span> ';
+                $html .= $this->_icon('downloads');
                 $html .= '<span class="asd-label">' . htmlspecialchars($galley['label']) . ' ' . __('plugins.generic.articleStatisticsDisplay.downloads') . ':</span> ';
                 $html .= '<span class="asd-count">' . number_format($galley['views']) . '</span>';
                 $html .= '</span>';
@@ -402,6 +409,43 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin {
         $html .= '</' . $tag . '>';
         
         return $html;
+    }
+
+    /**
+     * Opening tag of a statistics box. The colourful look keeps the 1.2.5
+     * markup unchanged; the plain look adds its class and a labelled group.
+     */
+    private function _open($tag, $class) {
+        if (!$this->_plain) {
+            return '<' . $tag . ' class="' . $class . '">';
+        }
+        return '<' . $tag . ' class="' . $class . ' asd-look-plain" role="group" aria-label="'
+            . htmlspecialchars(__('plugins.generic.articleStatisticsDisplay.statistics'), ENT_QUOTES, 'UTF-8') . '">';
+    }
+
+    /**
+     * Icon: emoji in the colourful look (as before), a single-colour inline
+     * SVG drawn in the text colour in the plain look
+     */
+    private function _icon($type) {
+        if (!$this->_plain) {
+            return '<span class="asd-icon">' . ($type === 'views' ? '&#128065;' : '&#128229;') . '</span> ';
+        }
+        $paths = ($type === 'views')
+            ? '<path d="M2 12c2.5-4.6 6-7 10-7s7.5 2.4 10 7c-2.5 4.6-6 7-10 7s-7.5-2.4-10-7z"/><circle cx="12" cy="12" r="3.2"/>'
+            : '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>';
+        return '<span class="asd-icon" aria-hidden="true"><svg class="asd-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">'
+            . $paths . '</svg></span> ';
+    }
+
+    /**
+     * Label for screen readers in the compact list view (plain look only)
+     */
+    private function _sr($text) {
+        if (!$this->_plain) {
+            return '';
+        }
+        return '<span class="asd-sr">' . htmlspecialchars($text, ENT_QUOTES, 'UTF-8') . ': </span>';
     }
 
     /**

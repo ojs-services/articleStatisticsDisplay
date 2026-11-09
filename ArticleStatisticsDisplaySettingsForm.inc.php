@@ -45,6 +45,7 @@ class ArticleStatisticsDisplaySettingsForm extends Form {
         $this->setData('showAbstractViews', $plugin->getSetting($contextId, 'showAbstractViews'));
         $this->setData('showGalleyDownloads', $plugin->getSetting($contextId, 'showGalleyDownloads'));
         $this->setData('displayStyle', $plugin->getSetting($contextId, 'displayStyle') ?: 'badge');
+        $this->setData('badgeAppearance', $plugin->getSetting($contextId, 'badgeAppearance') === 'plain' ? 'plain' : 'colorful');
         $this->setData('articleDetailPosition', $plugin->getSetting($contextId, 'articleDetailPosition') ?: 'underTitle');
     }
 
@@ -59,6 +60,7 @@ class ArticleStatisticsDisplaySettingsForm extends Form {
             'showAbstractViews',
             'showGalleyDownloads',
             'displayStyle',
+            'badgeAppearance',
             'articleDetailPosition'
         ));
     }
@@ -80,6 +82,12 @@ class ArticleStatisticsDisplaySettingsForm extends Form {
             'inline' => __('plugins.generic.articleStatisticsDisplay.style.inline')
         );
         $templateMgr->assign('displayStyles', $displayStyles);
+        
+        // Badge look: colourful (default) or plain, matching the theme
+        $templateMgr->assign('badgeAppearances', array(
+            'colorful' => __('plugins.generic.articleStatisticsDisplay.appearance.colorful'),
+            'plain' => __('plugins.generic.articleStatisticsDisplay.appearance.plain')
+        ));
         
         // Three position options
         $articlePositions = array(
@@ -105,6 +113,7 @@ class ArticleStatisticsDisplaySettingsForm extends Form {
         $plugin->updateSetting($contextId, 'showAbstractViews', $this->getData('showAbstractViews') ? true : false);
         $plugin->updateSetting($contextId, 'showGalleyDownloads', $this->getData('showGalleyDownloads') ? true : false);
         $plugin->updateSetting($contextId, 'displayStyle', $this->getData('displayStyle'));
+        $plugin->updateSetting($contextId, 'badgeAppearance', $this->getData('badgeAppearance') === 'plain' ? 'plain' : 'colorful');
         $plugin->updateSetting($contextId, 'articleDetailPosition', $this->getData('articleDetailPosition'));
 
         parent::execute(...$functionArgs);

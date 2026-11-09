@@ -12,6 +12,7 @@ Bu eklenti, makale istatistiklerini (özet görüntülenme ve PDF/galley indirme
 
 - **Çoklu Gösterim Konumları**: İstatistikleri makale sayfalarında, sayı içindekilerde ve anasayfada gösterin
 - **İki Görsel Stil**: Rozet stili (renkli kartlar) veya Satır içi stil (temiz metin)
+- **İki Görünüm**: Renkli ya da Tema uyumlu (saydam zemin, ince çerçeve, temanın metin rengi)
 - **Üç Pozisyon Seçeneği**: Başlık altı, özet altı veya makale yan çubuğu
 - **Çoklu Tema Desteği**: Default, Manuscript, Classic, Pragma, Health Sciences, Immersion, Bootstrap3 ve diğer OJS temalarıyla çalışır
 - **Duyarlı Tasarım**: Hem masaüstü hem de mobil cihazlar için optimize edilmiş
@@ -42,6 +43,10 @@ Bu eklenti, makale istatistiklerini (özet görüntülenme ve PDF/galley indirme
 - **İstatistik Türleri**: Hangi istatistiklerin gösterileceğini seçin
   - Özet/makale görüntülenme sayısı
   - Galley (PDF, HTML vb.) indirme sayısı
+
+- **Rozet Görünümü**:
+  - Renkli (varsayılan): mavi ve yeşil rozetler
+  - Tema uyumlu (sade): saydam zemin, ince çerçeve ve temanın metin rengi; açık ve koyu temalara uyar
 
 ### Makale Detay Sayfası Ayarları
 

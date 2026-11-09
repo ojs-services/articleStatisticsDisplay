@@ -97,3 +97,15 @@ msgstr "Özet metninin altında"
 
 msgid "plugins.generic.articleStatisticsDisplay.position.sidebar"
 msgstr "Makale yan çubuğu (dikey düzen)"
+
+msgid "plugins.generic.articleStatisticsDisplay.settings.badgeAppearance"
+msgstr "Rozet Görünümü"
+
+msgid "plugins.generic.articleStatisticsDisplay.settings.badgeAppearanceDescription"
+msgstr "Makale sayfasında, sayı içindekilerde ve anasayfada geçerlidir. Renkli: sabit mavi ve yeşil rozetler. Tema uyumlu: saydam zemin, ince çerçeve ve temanın kendi metin rengi; açık ve koyu temalara kendiliğinden uyar."
+
+msgid "plugins.generic.articleStatisticsDisplay.appearance.colorful"
+msgstr "Renkli (varsayılan)"
+
+msgid "plugins.generic.articleStatisticsDisplay.appearance.plain"
+msgstr "Tema uyumlu (sade)"
