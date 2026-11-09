@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.3.0.0 — 2026-11-09 — OJS 3.4 and 3.5
+
+- First released version for OJS 3.4 and 3.5 (2.0.0.0 was not released).
+  The line starts at 2.3.0.0, above third-party 2.2.x builds that use the
+  same plugin name, so those sites can upgrade.
+- Everything in 2.0.0.0, the port of 1.2.6.0. The items below are new here
+  and the same as in 1.2.8.0 for OJS 3.3.
+- New setting "Badge Appearance": Colourful (default) or Theme-matching
+  (plain). The plain look has a transparent background, a thin border in the
+  theme's own text colour (currentColor), square corners and single-colour
+  inline SVG icons, so it fits light and dark themes. It applies to the
+  article page (badge and inline style) and to the issue table of contents
+  and homepage. With Colourful, or with no setting saved, the output does not
+  change.
+- New installations show the statistics under the abstract by default.
+  Installed sites keep their saved position; an upgrade writes no settings.
+- README: which OJS line lives in which branch.
+
 ## 2.0.0.0 — 2026-11-09 — OJS 3.4 and 3.5
 
 - First release for OJS 3.4 and 3.5 (one package for both). Same features,

@@ -42,6 +42,9 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin
     /** @var string|null Thousands separator for the current locale */
     private $groupingSeparator = null;
 
+    /** @var bool Theme-matching ("plain") badge look instead of the colourful one */
+    private $plain = false;
+
     /**
      * @copydoc Plugin::register()
      */
@@ -178,7 +181,8 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin
         }
 
         $displayStyle = $this->getSetting($context->getId(), 'displayStyle') ?: 'badge';
-        $position = $this->getSetting($context->getId(), 'articleDetailPosition') ?: 'underTitle';
+        // New installations default to "under abstract"; saved settings are kept
+        $position = $this->getSetting($context->getId(), 'articleDetailPosition') ?: 'underAbstract';
 
         $templateMgr->addJavaScript(
             'articleStatisticsDisplayMain',
@@ -240,6 +244,7 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin
         $showAbstractViews = $this->getSetting($context->getId(), 'showAbstractViews');
         $showGalleyDownloads = $this->getSetting($context->getId(), 'showGalleyDownloads');
         $displayStyle = $this->getSetting($context->getId(), 'displayStyle') ?: 'badge';
+        $this->plain = ($this->getSetting($context->getId(), 'badgeAppearance') === 'plain');
 
         // One query per statistic for the whole table of contents instead of
         // one query per article and per galley.
@@ -288,6 +293,7 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin
         $showAbstractViews = $this->getSetting($context->getId(), 'showAbstractViews');
         $showGalleyDownloads = $this->getSetting($context->getId(), 'showGalleyDownloads');
         $displayStyle = $this->getSetting($context->getId(), 'displayStyle') ?: 'badge';
+        $this->plain = ($this->getSetting($context->getId(), 'badgeAppearance') === 'plain');
 
         $statsHtml = $this->buildStatsHtml($article, $showAbstractViews, $showGalleyDownloads, 'detail', $displayStyle);
 
@@ -498,8 +504,27 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin
      */
     private function openContainer($tag, $class, $articleId = 0)
     {
+        if ($this->plain) {
+            $class .= ' asd-look-plain';
+        }
         return '<' . $tag . ' class="' . $class . '" role="group" aria-label="' . $this->e(__('plugins.generic.articleStatisticsDisplay.statistics')) . '"'
             . ($articleId ? ' data-asd-article="' . (int) $articleId . '"' : '') . '>';
+    }
+
+    /**
+     * Icon: emoji in the colourful look, a single-colour inline SVG drawn in
+     * the text colour (currentColor) in the theme-matching look
+     */
+    private function icon($type)
+    {
+        if (!$this->plain) {
+            return '<span class="asd-icon" aria-hidden="true">' . ($type === 'views' ? '&#128065;' : '&#128229;') . '</span> ';
+        }
+        $paths = ($type === 'views')
+            ? '<path d="M2 12c2.5-4.6 6-7 10-7s7.5 2.4 10 7c-2.5 4.6-6 7-10 7s-7.5-2.4-10-7z"/><circle cx="12" cy="12" r="3.2"/>'
+            : '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>';
+        return '<span class="asd-icon" aria-hidden="true"><svg class="asd-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">'
+            . $paths . '</svg></span> ';
     }
 
     /**
@@ -512,7 +537,7 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin
         if ($showAbstractViews) {
             $label = __('plugins.generic.articleStatisticsDisplay.abstractViews');
             $html .= '<span class="asd-stat-compact asd-views" title="' . $this->e($label) . '">';
-            $html .= '<span class="asd-icon" aria-hidden="true">&#128065;</span> ';
+            $html .= $this->icon('views');
             $html .= '<span class="asd-sr">' . $this->e($label) . ': </span>';
             $html .= '<span class="asd-count">' . $this->formatNumber($abstractViews) . '</span>';
             $html .= '</span>';
@@ -522,7 +547,7 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin
             foreach ($galleyStats as $galley) {
                 $label = $galley['label'] . ' ' . __('plugins.generic.articleStatisticsDisplay.downloads');
                 $html .= '<span class="asd-stat-compact asd-downloads" title="' . $this->e($label) . '">';
-                $html .= '<span class="asd-icon" aria-hidden="true">&#128229;</span> ';
+                $html .= $this->icon('downloads');
                 $html .= '<span class="asd-sr">' . $this->e($label) . ': </span>';
                 $html .= '<span class="asd-count">' . $this->formatNumber($galley['views']) . '</span>';
                 $html .= '</span>';
@@ -547,7 +572,7 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin
         if ($showAbstractViews) {
             $label = __('plugins.generic.articleStatisticsDisplay.abstractViews');
             $html .= '<span class="asd-stat asd-abstract-views" title="' . $this->e($label) . '">';
-            $html .= '<span class="asd-icon" aria-hidden="true">&#128065;</span> ';
+            $html .= $this->icon('views');
             $html .= '<span class="asd-label">' . $this->e($label) . ':</span> ';
             $html .= '<span class="asd-count">' . $this->formatNumber($abstractViews) . '</span>';
             $html .= '</span>';
@@ -557,7 +582,7 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin
             foreach ($galleyStats as $galley) {
                 $label = $galley['label'] . ' ' . __('plugins.generic.articleStatisticsDisplay.downloads');
                 $html .= '<span class="asd-stat asd-galley-downloads" title="' . $this->e($label) . '">';
-                $html .= '<span class="asd-icon" aria-hidden="true">&#128229;</span> ';
+                $html .= $this->icon('downloads');
                 $html .= '<span class="asd-label">' . $this->e($label) . ':</span> ';
                 $html .= '<span class="asd-count">' . $this->formatNumber($galley['views']) . '</span>';
                 $html .= '</span>';
@@ -581,7 +606,7 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin
 
         if ($showAbstractViews) {
             $html .= '<span class="asd-stat-inline">';
-            $html .= '<span class="asd-icon" aria-hidden="true">&#128065;</span> ';
+            $html .= $this->icon('views');
             $html .= '<span class="asd-label">' . $this->e(__('plugins.generic.articleStatisticsDisplay.abstractViews')) . ':</span> ';
             $html .= '<span class="asd-count">' . $this->formatNumber($abstractViews) . '</span>';
             $html .= '</span>';
@@ -590,7 +615,7 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin
         if ($showGalleyDownloads && !empty($galleyStats)) {
             foreach ($galleyStats as $galley) {
                 $html .= '<span class="asd-stat-inline">';
-                $html .= '<span class="asd-icon" aria-hidden="true">&#128229;</span> ';
+                $html .= $this->icon('downloads');
                 $html .= '<span class="asd-label">' . $this->e($galley['label'] . ' ' . __('plugins.generic.articleStatisticsDisplay.downloads')) . ':</span> ';
                 $html .= '<span class="asd-count">' . $this->formatNumber($galley['views']) . '</span>';
                 $html .= '</span>';

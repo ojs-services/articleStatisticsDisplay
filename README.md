@@ -12,6 +12,7 @@ This plugin shows article statistics (abstract views and PDF/galley downloads) i
 
 - **Multiple Display Locations**: Show statistics on article pages, issue TOC, and homepage
 - **Two Visual Styles**: Badge style (colorful cards) or Inline style (clean text)
+- **Two Looks**: Colourful, or Theme-matching (transparent, thin border, the theme's text colour)
 - **Three Position Options**: Under title, under abstract, or in article sidebar
 - **Works with many themes**: known theme layouts first, then general rules (the article title, the "Abstract" heading, the sidebar column, the galley buttons). If a theme offers none of these, the statistics stay in the theme's own plugin area.
 - **Light on the database**: the issue table of contents and the homepage read all counts with two queries
@@ -52,6 +53,10 @@ Journals that had the OJS 3.3 version: after the OJS upgrade the old plugin fold
   - Abstract/article views
   - Galley (PDF, HTML, etc.) downloads
 
+- **Badge Appearance**:
+  - Colourful (default): blue and green badges
+  - Theme-matching (plain): transparent background, thin border and the theme's text colour; fits light and dark themes
+
 ### Article Detail Page Settings
 
 - **Display Style**:
@@ -60,8 +65,17 @@ Journals that had the OJS 3.3 version: after the OJS upgrade the old plugin fold
 
 - **Position**:
   - Under article title
-  - Under abstract text (when an article has no abstract, where the abstract would be, or the theme's plugin area)
+  - Under abstract text (default for new installations; when an article has no abstract, where the abstract would be, or the theme's plugin area)
   - Article sidebar (vertical layout)
+
+## Versions and branches
+
+| OJS | Plugin versions | Git branch | Package name |
+|---|---|---|---|
+| 3.3 | 1.2.x | `ojs-3.3` | `articleStatisticsDisplay-ojs3.3-<version>.tar.gz` |
+| 3.4 and 3.5 | 2.3.0.0 and later | `ojs-3.4-3.5` | `articleStatisticsDisplay-ojs3.4-3.5-<version>.tar.gz` |
+
+The `main` branch keeps the first public release (1.2.4) so that older links keep working.
 
 ## Screenshots
 
