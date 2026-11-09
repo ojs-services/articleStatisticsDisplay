@@ -1,5 +1,41 @@
 # Changelog
 
+## 2.0.0.0 — 2026-11-09 — OJS 3.4 and 3.5
+
+- First release for OJS 3.4 and 3.5 (one package for both). Same features,
+  settings and placement rules as 1.2.6.0 for OJS 3.3.
+- Statistics come from the OJS 3.4+ usage statistics (abstract views per
+  article; downloads per galley, read from the galley's own file, so each label
+  always shows its own count, whatever the galley order). The issue table of
+  contents uses one query for all abstract views and one for all downloads.
+- Settings are kept per journal as before; journals moving from OJS 3.3 can use
+  "Upload a New Plugin" after the OJS upgrade.
+- The unused galley link template was removed.
+
+## 1.2.6.0 — 2026-11-09 — OJS 3.3
+
+- Placement works in more themes. Every lookup now runs in three layers: the
+  earlier selectors first (themes that already worked keep their placement),
+  then known theme structures, then generic rules (the page title, the heading
+  that reads like the core "Abstract" label, an aside column, galley links
+  recognised by their address). When nothing fits, the statistics stay in the
+  theme's plugin area.
+  - Pragma: under title, under abstract and sidebar work; in the issue table of
+    contents the statistics sit next to the galley buttons.
+  - Health Sciences: under abstract and sidebar work.
+  - Bootstrap3: under abstract is placed explicitly; Gopher: under title and
+    sidebar.
+  - Our own themes keep exactly the earlier behaviour.
+- Fewer database queries: the issue table of contents and the homepage look up
+  all abstract views with one query and all galley downloads with one query,
+  instead of one query per article and per galley. Counts are unchanged.
+- Numbers use the thousands separator of the interface language (2,373 in
+  English, 2.373 in Turkish).
+- Accessibility: the statistics are a labelled group, icons are hidden from
+  screen readers, the compact list view has text for screen readers, hover
+  motion respects "reduce motion", borders stay visible in forced-colours mode.
+- All texts in the generated HTML are escaped.
+
 ## 1.2.5.0 — 2026-11-09 — OJS 3.3
 
 - Immersion theme support. The article page statistics now follow the selected

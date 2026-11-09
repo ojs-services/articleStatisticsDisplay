@@ -1,6 +1,6 @@
 <?php
 /**
- * @file plugins/generic/articleStatisticsDisplay/ArticleStatisticsDisplaySettingsForm.inc.php
+ * @file plugins/generic/articleStatisticsDisplay/ArticleStatisticsDisplaySettingsForm.php
  *
  * Copyright (c) 2026 Kerim Sarıgül
  * Distributed under the GNU GPL v3.
@@ -9,24 +9,32 @@
  * @brief Form for journal managers to modify Article Statistics Display plugin settings
  */
 
-import('lib.pkp.classes.form.Form');
+namespace APP\plugins\generic\articleStatisticsDisplay;
 
-class ArticleStatisticsDisplaySettingsForm extends Form {
+use APP\core\Application;
+use APP\template\TemplateManager;
+use PKP\form\Form;
+use PKP\form\validation\FormValidatorCSRF;
+use PKP\form\validation\FormValidatorPost;
 
+class ArticleStatisticsDisplaySettingsForm extends Form
+{
     /** @var ArticleStatisticsDisplayPlugin */
-    private $_plugin;
+    private $plugin;
 
     /** @var int */
-    private $_contextId;
+    private $contextId;
 
     /**
      * Constructor
-     * @param $plugin ArticleStatisticsDisplayPlugin
+     *
+     * @param ArticleStatisticsDisplayPlugin $plugin
      */
-    public function __construct($plugin) {
+    public function __construct($plugin)
+    {
         parent::__construct($plugin->getTemplateResource('settingsForm.tpl'));
-        $this->_plugin = $plugin;
-        $this->_contextId = Application::get()->getRequest()->getContext()->getId();
+        $this->plugin = $plugin;
+        $this->contextId = Application::get()->getRequest()->getContext()->getId();
 
         $this->addCheck(new FormValidatorPost($this));
         $this->addCheck(new FormValidatorCSRF($this));
@@ -35,9 +43,10 @@ class ArticleStatisticsDisplaySettingsForm extends Form {
     /**
      * Initialize form data
      */
-    public function initData() {
-        $plugin = $this->_plugin;
-        $contextId = $this->_contextId;
+    public function initData()
+    {
+        $plugin = $this->plugin;
+        $contextId = $this->contextId;
 
         $this->setData('showInArticleDetail', $plugin->getSetting($contextId, 'showInArticleDetail'));
         $this->setData('showInIssueToc', $plugin->getSetting($contextId, 'showInIssueToc'));
@@ -51,8 +60,9 @@ class ArticleStatisticsDisplaySettingsForm extends Form {
     /**
      * Assign form data to user-submitted data
      */
-    public function readInputData() {
-        $this->readUserVars(array(
+    public function readInputData()
+    {
+        $this->readUserVars([
             'showInArticleDetail',
             'showInIssueToc',
             'showInHomepage',
@@ -60,52 +70,46 @@ class ArticleStatisticsDisplaySettingsForm extends Form {
             'showGalleyDownloads',
             'displayStyle',
             'articleDetailPosition'
-        ));
+        ]);
     }
 
     /**
-     * Fetch the form
-     * @param $request PKPRequest
-     * @param $template string|null
-     * @param $display bool
-     * @return string
+     * @copydoc Form::fetch()
      */
-    public function fetch($request, $template = null, $display = false) {
+    public function fetch($request, $template = null, $display = false)
+    {
         $templateMgr = TemplateManager::getManager($request);
-        $templateMgr->assign('pluginName', $this->_plugin->getName());
-        
-        // Only badge and inline styles
-        $displayStyles = array(
+        $templateMgr->assign('pluginName', $this->plugin->getName());
+
+        $templateMgr->assign('displayStyles', [
             'badge' => __('plugins.generic.articleStatisticsDisplay.style.badge'),
             'inline' => __('plugins.generic.articleStatisticsDisplay.style.inline')
-        );
-        $templateMgr->assign('displayStyles', $displayStyles);
-        
-        // Three position options
-        $articlePositions = array(
+        ]);
+
+        $templateMgr->assign('articlePositions', [
             'underTitle' => __('plugins.generic.articleStatisticsDisplay.position.underTitle'),
             'underAbstract' => __('plugins.generic.articleStatisticsDisplay.position.underAbstract'),
             'sidebar' => __('plugins.generic.articleStatisticsDisplay.position.sidebar')
-        );
-        $templateMgr->assign('articlePositions', $articlePositions);
-        
+        ]);
+
         return parent::fetch($request, $template, $display);
     }
 
     /**
      * @copydoc Form::execute()
      */
-    public function execute(...$functionArgs) {
-        $plugin = $this->_plugin;
-        $contextId = $this->_contextId;
+    public function execute(...$functionArgs)
+    {
+        $plugin = $this->plugin;
+        $contextId = $this->contextId;
 
         $plugin->updateSetting($contextId, 'showInArticleDetail', $this->getData('showInArticleDetail') ? true : false);
         $plugin->updateSetting($contextId, 'showInIssueToc', $this->getData('showInIssueToc') ? true : false);
         $plugin->updateSetting($contextId, 'showInHomepage', $this->getData('showInHomepage') ? true : false);
         $plugin->updateSetting($contextId, 'showAbstractViews', $this->getData('showAbstractViews') ? true : false);
         $plugin->updateSetting($contextId, 'showGalleyDownloads', $this->getData('showGalleyDownloads') ? true : false);
-        $plugin->updateSetting($contextId, 'displayStyle', $this->getData('displayStyle'));
-        $plugin->updateSetting($contextId, 'articleDetailPosition', $this->getData('articleDetailPosition'));
+        $plugin->updateSetting($contextId, 'displayStyle', in_array($this->getData('displayStyle'), ['badge', 'inline'], true) ? $this->getData('displayStyle') : 'badge');
+        $plugin->updateSetting($contextId, 'articleDetailPosition', in_array($this->getData('articleDetailPosition'), ['underTitle', 'underAbstract', 'sidebar'], true) ? $this->getData('articleDetailPosition') : 'underTitle');
 
         parent::execute(...$functionArgs);
     }

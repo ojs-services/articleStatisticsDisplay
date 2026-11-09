@@ -36,6 +36,19 @@
     display: none !important;
 }
 
+/* Text for screen readers only (the compact view shows icons and numbers) */
+.asd-sr {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
 /* ========================================
    BADGE STYLE
    Card with colored badges
@@ -61,7 +74,7 @@
     padding: 10px 16px;
     border-radius: 8px;
     font-size: 0.95em;
-    transition: all 0.2s ease;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 /* Abstract Views - Blue Badge */
@@ -205,6 +218,22 @@
     margin-left: 8px;
 }
 
+/* Placed right after a bare galley link (themes without a galley list) */
+.asd-stats-summary.asd-after-galley {
+    margin-left: 8px;
+}
+
+/* Placed under the article title (list item without galleys) */
+.asd-stats-summary.asd-under-title {
+    display: block !important;
+    margin: 6px 0;
+}
+
+/* New list item next to the galley buttons */
+.asd-galley-item {
+    vertical-align: middle;
+}
+
 .asd-stat-compact {
     display: inline-flex !important;
     align-items: center;
@@ -346,6 +375,31 @@
     .asd-style-button .asd-btn {
         padding: 6px 10px;
         font-size: 0.8em;
+    }
+}
+
+/* ========================================
+   ACCESSIBILITY
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .asd-style-badge .asd-stat {
+        transition: none;
+    }
+
+    .asd-style-badge .asd-abstract-views:hover,
+    .asd-style-badge .asd-galley-downloads:hover {
+        transform: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .asd-stats,
+    .asd-stat,
+    .asd-stat-compact,
+    .asd-stat-inline {
+        border: 1px solid CanvasText !important;
+        forced-color-adjust: auto;
     }
 }
 

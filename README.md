@@ -1,4 +1,4 @@
-# Article Statistics Display Plugin for OJS 3.3
+# Article Statistics Display Plugin for OJS 3.4 and 3.5
 
 [Türkçe](README_TR.md)
 
@@ -13,22 +13,31 @@ This plugin shows article statistics (abstract views and PDF/galley downloads) i
 - **Multiple Display Locations**: Show statistics on article pages, issue TOC, and homepage
 - **Two Visual Styles**: Badge style (colorful cards) or Inline style (clean text)
 - **Three Position Options**: Under title, under abstract, or in article sidebar
-- **Multi-Theme Support**: Works with Default, Manuscript, Classic, Pragma, Health Sciences, Immersion, Bootstrap3 and other OJS themes
+- **Works with many themes**: known theme layouts first, then general rules (the article title, the "Abstract" heading, the sidebar column, the galley buttons). If a theme offers none of these, the statistics stay in the theme's own plugin area.
+- **Light on the database**: the issue table of contents and the homepage read all counts with two queries
+- **Readable numbers**: thousands separator of the interface language (2,373 / 2.373)
+- **Accessible**: labelled for screen readers, respects "reduce motion" and forced-colours mode
 - **Responsive Design**: Optimized for both desktop and mobile devices
 - **Bilingual**: English and Turkish language support
 
 ## Requirements
 
-- OJS 3.3.x
-- Usage Statistics Plugin must be enabled
+- OJS 3.4.x or 3.5.x
+- Usage statistics collected by OJS (Settings → Website → Statistics)
+
+For OJS 3.3 use the 1.2.x line of this plugin.
 
 ## Installation
 
-1. Download the latest release (`articleStatisticsDisplay-ojs3.3-<version>.tar.gz`)
+1. Download the latest release (`articleStatisticsDisplay-ojs3.4-3.5-<version>.tar.gz`)
 2. Go to **Settings → Website → Plugins → Upload A New Plugin**
 3. Upload the downloaded file
 4. Enable the plugin under **Generic Plugins**
 5. Click **Settings** to configure display options
+
+To update an installed copy, use **Upgrade** in the plugin's row instead of uploading it as a new plugin.
+
+Journals that had the OJS 3.3 version: after the OJS upgrade the old plugin folder is gone and the plugin has no row in the list, so install this package with **Upload A New Plugin**. The settings are kept.
 
 ## Configuration
 
@@ -51,7 +60,7 @@ This plugin shows article statistics (abstract views and PDF/galley downloads) i
 
 - **Position**:
   - Under article title
-  - Under abstract text
+  - Under abstract text (when an article has no abstract, where the abstract would be, or the theme's plugin area)
   - Article sidebar (vertical layout)
 
 ## Screenshots
@@ -75,14 +84,14 @@ This plugin shows article statistics (abstract views and PDF/galley downloads) i
 
 ## Compatibility
 
-Tested with the following OJS 3.3 themes:
+Tested on OJS 3.4.0.10 and 3.5.0.3 with the following themes (all three positions and the issue table of contents):
 - Default Theme
-- Manuscript Theme
 - Classic Theme
 - Pragma Theme
 - Health Sciences Theme
-- Immersion Theme (since 1.2.5.0)
-- Bootstrap3 Theme
+- Immersion Theme
+
+Themes that place plugin output themselves keep their own layout.
 
 See [CHANGELOG.md](CHANGELOG.md) for version history.
 
