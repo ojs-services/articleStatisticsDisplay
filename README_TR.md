@@ -19,7 +19,7 @@ Bu eklenti, makale istatistiklerini (özet görüntülenme ve PDF/galley indirme
 - **Okunur sayılar**: arayüz dilinin binlik ayracı (2,373 / 2.373)
 - **Erişilebilir**: ekran okuyucular için etiketli; "hareketi azalt" ve yüksek karşıtlık modlarına uyar
 - **Duyarlı Tasarım**: Hem masaüstü hem de mobil cihazlar için optimize edilmiş
-- **İki Dil Desteği**: İngilizce ve Türkçe dil desteği
+- **Diller**: İngilizce ve Türkçe; öbür arayüz dillerinde eklentinin metinleri İngilizce görünür
 
 ## Gereksinimler
 
@@ -37,6 +37,8 @@ OJS 3.3 için bu eklentinin 1.2.x sürümlerini kullanın.
 5. Görüntüleme seçeneklerini yapılandırmak için **Ayarlar**'a tıklayın
 
 Kurulu bir kopyayı güncellemek için yeni eklenti olarak yüklemeyin; eklentinin satırındaki **Yükselt** düğmesini kullanın.
+
+Yanlış OJS sürümünün paketi yüklenirse eklenti listesinde "Makale İstatistik Gösterimi: yanlış paket" yazar ve eklenti etkinleştirilemez. Orada silin ve OJS 3.3 paketini yükleyin.
 
 OJS 3.3 sürümü kurulu olan dergiler: OJS yükseltmesinden sonra eski eklenti klasörü kalmadığı için eklentinin listede satırı olmaz; bu paketi **Yeni Eklenti Yükle** ile kurun. Ayarlar korunur.
 

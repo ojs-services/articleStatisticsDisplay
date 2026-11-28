@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.3.1.0 — 2026-11-28 — OJS 3.4 and 3.5
+
+- English fallback: in an interface language the plugin has no translation
+  for (or for a text missing from a translation), the plugin's own texts are
+  shown in English instead of "##key##". OJS's own texts are not touched.
+- Wrong package protection: installed on OJS 3.3, this package loads a
+  placeholder that cannot be enabled and says which package to upload.
+- version.xml declares the supported OJS versions (3.4.0.x and 3.5.0.x).
+
 ## 2.3.0.0 — 2026-11-09 — OJS 3.4 and 3.5
 
 - First released version for OJS 3.4 and 3.5 (2.0.0.0 was not released).

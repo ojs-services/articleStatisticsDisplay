@@ -45,6 +45,12 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin
     /** @var bool Theme-matching ("plain") badge look instead of the colourful one */
     private $plain = false;
 
+    /** This plugin's locale keys start with this */
+    public const LOCALE_PREFIX = 'plugins.generic.articleStatisticsDisplay.';
+
+    /** @var bool The English fallback was registered in this request already */
+    private static $englishFallbackRegistered = false;
+
     /**
      * @copydoc Plugin::register()
      */
@@ -54,6 +60,10 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin
             return false;
         }
 
+        // Before the "enabled" check: the plugin list shows the name and the
+        // description of a plugin that is switched off as well.
+        $this->registerEnglishFallback();
+
         if ($this->getEnabled($mainContextId)) {
             Hook::add('TemplateManager::display', [$this, 'addCustomStyles']);
             Hook::add('Templates::Issue::Issue::Article', [$this, 'displayArticleSummaryStats']);
@@ -62,6 +72,36 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin
         }
 
         return true;
+    }
+
+    /**
+     * English fallback for this plugin's own texts (OJS 3.4/3.5 show ##key##
+     * for a missing key). OJS calls this hook only for a key it did not
+     * find; only keys with this plugin's prefix are answered. Not
+     * Locale::registerLoader(), which is broken in OJS 3.4.0.10 and 3.5.
+     */
+    private function registerEnglishFallback(): void
+    {
+        if (self::$englishFallbackRegistered) {
+            return; // the plugin may be set up more than once in a request
+        }
+        self::$englishFallbackRegistered = true;
+        Hook::add('Locale::translate', function (string $hookName, array $args): bool {
+            $value = &$args[0];
+            $key = (string) $args[1];
+            $locale = (string) $args[4];
+            if ($locale === 'en' || strpos($key, self::LOCALE_PREFIX) !== 0) {
+                return Hook::CONTINUE;
+            }
+            $english = $args[3] === null
+                ? Locale::get($key, (array) $args[2], 'en')
+                : Locale::choice($key, (int) $args[3], (array) $args[2], 'en');
+            if (strpos($english, '##') === 0) {
+                return Hook::CONTINUE; // not in English either: stays ##key##
+            }
+            $value = $english;
+            return Hook::ABORT;
+        });
     }
 
     /**
