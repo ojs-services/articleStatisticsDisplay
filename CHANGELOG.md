@@ -6,7 +6,12 @@
   for (or for a text missing from a translation), the plugin's own texts are
   shown in English instead of "##key##". OJS's own texts are not touched.
 - Wrong package protection: installed on OJS 3.3, this package loads a
-  placeholder that cannot be enabled and says which package to upload.
+  placeholder that cannot be enabled, is shown as off and says which package
+  to upload. If it came in through "Upgrade", OJS 3.3 had recorded version
+  2.x and would refuse the OJS 3.3 package as a downgrade; the placeholder
+  sets the plugin's version record back to the OJS 3.3 version (1.0.0.0 if
+  the site never had one), so "Delete, then Upload A New Plugin" works. Only
+  this plugin's own rows are changed.
 - version.xml declares the supported OJS versions (3.4.0.x and 3.5.0.x).
 
 ## 2.3.0.0 — 2026-11-09 — OJS 3.4 and 3.5

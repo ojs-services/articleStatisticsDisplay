@@ -38,7 +38,7 @@ OJS 3.3 için bu eklentinin 1.2.x sürümlerini kullanın.
 
 Kurulu bir kopyayı güncellemek için yeni eklenti olarak yüklemeyin; eklentinin satırındaki **Yükselt** düğmesini kullanın.
 
-Yanlış OJS sürümünün paketi yüklenirse eklenti listesinde "Makale İstatistik Gösterimi: yanlış paket" yazar ve eklenti etkinleştirilemez. Orada silin ve OJS 3.3 paketini yükleyin.
+Yanlış OJS sürümünün paketi yüklenirse eklenti listesinde "Makale İstatistik Gösterimi: yanlış paket" yazar ve eklenti etkinleştirilemez. Orada silin ve OJS 3.3 paketini **Yeni Eklenti Yükle** ile yükleyin. Bu paket OJS 3.3'te **Yükselt** ile seçilmiş olsa da bu yol çalışır: eklenti kendi sürüm kaydını OJS 3.3 sürümüne geri alır, OJS de OJS 3.3 paketini sürüm düşürme sayıp reddetmez. Ayarlar korunur.
 
 OJS 3.3 sürümü kurulu olan dergiler: OJS yükseltmesinden sonra eski eklenti klasörü kalmadığı için eklentinin listede satırı olmaz; bu paketi **Yeni Eklenti Yükle** ile kurun. Ayarlar korunur.
 

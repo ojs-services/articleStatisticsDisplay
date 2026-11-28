@@ -12,6 +12,13 @@
  *  plugin can be deleted there. Its texts are inline: the locale folders of
  *  this package use the OJS 3.4 names. This file runs only on OJS 3.3, so it
  *  uses the OJS 3.3 class names.
+ *
+ *  If this package came in through "Upgrade", OJS 3.3 recorded version 2.x
+ *  for the plugin and would then refuse the OJS 3.3 package (1.x) as a
+ *  downgrade. The placeholder removes those 2.x rows of this plugin from the
+ *  versions table and makes the newest 1.x row current again (or records
+ *  1.0.0.0 when the site never had a 1.x), so "delete, then upload the
+ *  OJS 3.3 package" works.
  */
 
 // tara-yoksay: P06 runs only on OJS 3.3, where core classes have no namespace
@@ -33,6 +40,58 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin
         ],
     ];
 
+    public function register($category, $path, $mainContextId = null)
+    {
+        $success = parent::register($category, $path, $mainContextId);
+        if ($success) {
+            $this->restoreVersionRecord();
+        }
+        return $success;
+    }
+
+    /**
+     * Drop this plugin's 2.x rows (the OJS 3.4-3.5 line; the OJS 3.3 line is
+     * 1.x) from the versions table and make the newest 1.x row current again
+     * (1.0.0.0 when there is none). Runs only while the current row is 2.x;
+     * every query is limited to
+     * product_type 'plugins.generic' and product 'articleStatisticsDisplay'.
+     */
+    private function restoreVersionRecord()
+    {
+        $type = 'plugins.generic';
+        $product = 'articleStatisticsDisplay';
+        try {
+            $versionDao = DAORegistry::getDAO('VersionDAO'); // tara-yoksay: P04 runs only on OJS 3.3
+            $current = $versionDao->getCurrentVersion($type, $product, true);
+            if (!$current || $current->getMajor() < 2) {
+                return;
+            }
+            $versionDao->update(
+                'DELETE FROM versions WHERE product_type = ? AND product = ? AND major >= 2',
+                [$type, $product]
+            );
+            $history = $versionDao->getVersionHistory($type, $product);
+            $previous = array_shift($history);
+            if ($previous) {
+                // The OJS 3.3 version the site had before: current again.
+                $versionDao->update(
+                    'UPDATE versions SET current = 1 WHERE product_type = ? AND product = ? AND major = ? AND minor = ? AND revision = ? AND build = ?',
+                    [$type, $product, $previous->getMajor(), $previous->getMinor(), $previous->getRevision(), $previous->getBuild()]
+                );
+            } else {
+                // Never had an OJS 3.3 version: record 1.0.0.0, lower than
+                // any real 1.x. OJS 3.3 can only delete a plugin that has a
+                // current row, and then installs the OJS 3.3 package as newer.
+                $versionDao->insertVersion(new Version( // tara-yoksay: P04 runs only on OJS 3.3
+                    1, 0, 0, 0, Core::getCurrentDate(), 1, $type, $product, // tara-yoksay: P04 runs only on OJS 3.3
+                    $current->getProductClassName(), $current->getLazyLoad(), $current->getSitewide()
+                ), true);
+            }
+        } catch (\Throwable $e) {
+            error_log('articleStatisticsDisplay (wrong package): could not restore the version record: ' . $e->getMessage());
+        }
+    }
+
     public function getDisplayName()
     {
         return $this->text(0);
@@ -44,6 +103,13 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin
     }
 
     public function getCanEnable()
+    {
+        return false;
+    }
+
+    // Shown as off in the plugin list (nothing runs); the saved "enabled"
+    // setting is left as it is for the right package.
+    public function getEnabled($contextId = null)
     {
         return false;
     }
