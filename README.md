@@ -19,7 +19,7 @@ This plugin shows article statistics (abstract views and PDF/galley downloads) i
 - **Readable numbers**: thousands separator of the interface language (2,373 / 2.373)
 - **Accessible**: labelled for screen readers, respects "reduce motion" and forced-colours mode
 - **Responsive Design**: Optimized for both desktop and mobile devices
-- **Bilingual**: English and Turkish language support
+- **Languages**: English and Turkish; in any other interface language the plugin's texts appear in English
 
 ## Requirements
 
@@ -37,6 +37,8 @@ For OJS 3.4 and 3.5 use the 2.x line of this plugin.
 5. Click **Settings** to configure display options
 
 To update an installed copy, use **Upgrade** in the plugin's row instead of uploading it as a new plugin.
+
+If the package for the wrong OJS version is uploaded, the plugin list shows "Article Statistics Display: wrong package" and the plugin cannot be enabled. Delete it there and upload the package for OJS 3.4-3.5.
 
 ## Configuration
 

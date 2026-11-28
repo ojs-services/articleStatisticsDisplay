@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.9.0 — 2026-11-28 — OJS 3.3
+
+- English fallback: in an interface language the plugin has no translation
+  for (or for a text missing from a translation), the plugin's own texts are
+  shown in English instead of "##key##". OJS's own texts are not touched.
+- The plugin refreshes its own compiled translation copies when its locale
+  files change, so new or changed texts show right after an upgrade.
+- Wrong package protection: installed on OJS 3.4 or later, this package loads
+  a placeholder that cannot be enabled and says which package to upload.
+- version.xml declares the supported OJS versions (3.3.0.x).
+
 ## 1.2.8.0 — 2026-11-09 — OJS 3.3
 
 - Everything in 1.2.6.0, plus the badge appearance option first shipped in

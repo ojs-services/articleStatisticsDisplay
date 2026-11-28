@@ -11,8 +11,11 @@
 <version>
     <application>articleStatisticsDisplay</application>
     <type>plugins.generic</type>
-    <release>1.2.8.0</release>
-    <date>2026-11-09</date>
+    <release>1.2.9.0</release>
+    <date>2026-11-28</date>
     <lazy-load>1</lazy-load>
     <class>ArticleStatisticsDisplayPlugin</class>
+    <compatibility application="ojs2">
+        <version>3.3.0.x</version>
+    </compatibility>
 </version>

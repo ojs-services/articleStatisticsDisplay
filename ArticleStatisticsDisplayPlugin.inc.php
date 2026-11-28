@@ -34,6 +34,12 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin {
     /** @var bool Theme-matching ("plain") badge look instead of the colourful one */
     private $_plain = false;
 
+    /** This plugin's locale keys start with this */
+    const LOCALE_PREFIX = 'plugins.generic.articleStatisticsDisplay.';
+
+    /** @var bool The English fallback was registered in this request already */
+    private static $_englishFallbackRegistered = false;
+
     /**
      * @copydoc Plugin::register()
      */
@@ -41,6 +47,10 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin {
         if (!parent::register($category, $path, $mainContextId)) {
             return false;
         }
+
+        // Before the "enabled" check: the plugin list shows the name and the
+        // description of a plugin that is switched off as well.
+        $this->_registerEnglishFallback();
 
         if ($this->getEnabled($mainContextId)) {
             // Add custom CSS
@@ -58,6 +68,65 @@ class ArticleStatisticsDisplayPlugin extends GenericPlugin {
         }
 
         return true;
+    }
+
+    /**
+     * English fallback for this plugin's own texts: in a language the plugin
+     * has no file for (or a key missing from a file it has) OJS 3.3 would
+     * show "##key##". OJS calls this hook only for a key it did not find;
+     * the hook answers only keys with this plugin's prefix, from the English
+     * file read directly. The file is not registered for the language, so
+     * OJS's and other plugins' texts are never touched.
+     */
+    private function _registerEnglishFallback() {
+        if (self::$_englishFallbackRegistered) return; // the plugin may be set up more than once in a request
+        self::$_englishFallbackRegistered = true;
+        $this->_refreshLocaleCache();
+        $englishPath = $this->getPluginPath() . '/locale/en_US/locale.po';
+        HookRegistry::register('PKPLocale::translate', function ($hookName, $args) use ($englishPath) {
+            $key = (string) $args[0];
+            $locale = (string) $args[2];
+            $value =& $args[4];
+            if ($locale === 'en_US' || strpos($key, self::LOCALE_PREFIX) !== 0) return false;
+            static $english = null;
+            if ($english === null) {
+                import('lib.pkp.classes.i18n.LocaleFile');
+                $english = new LocaleFile('en_US', $englishPath);
+            }
+            $text = $english->isValid() ? $english->translate($key, (array) $args[1]) : null;
+            if ($text === null) return false; // not in English either: stays ##key##
+            $value = $text;
+            return true;
+        });
+    }
+
+    /**
+     * OJS 3.3 keeps a compiled copy of each locale file (cache/fc-locale-
+     * <md5 of its path>.php) and rebuilds it only when the file is newer
+     * than the copy. Files from a package carry the time the package was
+     * built: a copy written after that would keep the previous version's
+     * texts after an upgrade, new texts would show as ##key## and the
+     * English fallback (same copy) could not help. A signature of this
+     * plugin's locale files (size and time) is kept; when it changes, only
+     * their compiled copies are removed.
+     */
+    private function _refreshLocaleCache() {
+        $dir = $this->getPluginPath() . '/locale';
+        $files = array();
+        foreach ((array) @scandir($dir) as $locale) {
+            // The same path string OJS uses (Plugin::getLocaleFilename()), so the same cache name.
+            if ($locale !== '.' && $locale !== '..' && is_file("$dir/$locale/locale.po")) $files[] = "$dir/$locale/locale.po";
+        }
+        $signature = '';
+        foreach ($files as $file) $signature .= $file . ':' . filesize($file) . ':' . filemtime($file) . ';';
+        $signature = md5($signature);
+        import('lib.pkp.classes.cache.CacheManager');
+        $cacheDir = CacheManager::getFileCachePath();
+        $marker = $cacheDir . DIRECTORY_SEPARATOR . 'articleStatisticsDisplay' . DIRECTORY_SEPARATOR . 'locale-files.txt';
+        if (@file_get_contents($marker) === $signature) return;
+        foreach ($files as $file) @unlink($cacheDir . DIRECTORY_SEPARATOR . 'fc-locale-' . md5($file) . '.php');
+        if (!is_dir(dirname($marker))) @mkdir(dirname($marker), 0775, true);
+        @file_put_contents($marker, $signature);
     }
 
     /**
