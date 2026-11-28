@@ -46,6 +46,12 @@ class ArticleStatisticsDisplayPlugin extends \PKP\plugins\GenericPlugin {
         return false;
     }
 
+    // Shown as off in the plugin list (nothing runs); the saved "enabled"
+    // setting is left as it is for the right package.
+    public function getEnabled($contextId = null) {
+        return false;
+    }
+
     public function isSitePlugin() {
         return false;
     }

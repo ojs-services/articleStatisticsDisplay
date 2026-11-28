@@ -38,7 +38,7 @@ OJS 3.4 ve 3.5 için bu eklentinin 2.x sürümlerini kullanın.
 
 Kurulu bir kopyayı güncellemek için yeni eklenti olarak yüklemeyin; eklentinin satırındaki **Yükselt** düğmesini kullanın.
 
-Yanlış OJS sürümünün paketi yüklenirse eklenti listesinde "Makale İstatistik Gösterimi: yanlış paket" yazar ve eklenti etkinleştirilemez. Orada silin ve OJS 3.4-3.5 paketini yükleyin.
+Yanlış OJS sürümünün paketi yüklenirse eklenti listesinde "Makale İstatistik Gösterimi: yanlış paket" yazar ve eklenti etkinleştirilemez. Orada silin ve OJS 3.4-3.5 paketini **Yeni Eklenti Yükle** ile yükleyin (ya da **Yükselt** ile seçin). Ayarlar korunur.
 
 ## Yapılandırma
 

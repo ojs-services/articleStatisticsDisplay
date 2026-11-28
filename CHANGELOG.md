@@ -8,7 +8,8 @@
 - The plugin refreshes its own compiled translation copies when its locale
   files change, so new or changed texts show right after an upgrade.
 - Wrong package protection: installed on OJS 3.4 or later, this package loads
-  a placeholder that cannot be enabled and says which package to upload.
+  a placeholder that cannot be enabled, is shown as off and says which
+  package to upload.
 - version.xml declares the supported OJS versions (3.3.0.x).
 
 ## 1.2.8.0 — 2026-11-09 — OJS 3.3

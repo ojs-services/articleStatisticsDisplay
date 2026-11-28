@@ -38,7 +38,7 @@ For OJS 3.4 and 3.5 use the 2.x line of this plugin.
 
 To update an installed copy, use **Upgrade** in the plugin's row instead of uploading it as a new plugin.
 
-If the package for the wrong OJS version is uploaded, the plugin list shows "Article Statistics Display: wrong package" and the plugin cannot be enabled. Delete it there and upload the package for OJS 3.4-3.5.
+If the package for the wrong OJS version is uploaded, the plugin list shows "Article Statistics Display: wrong package" and the plugin cannot be enabled. Delete it there and upload the package for OJS 3.4-3.5 with **Upload A New Plugin** (or choose it under **Upgrade**). The settings are kept.
 
 ## Configuration
 
